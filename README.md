@@ -73,4 +73,7 @@ All hooks are plain Node scripts in this repo. They make no network calls.
 ```bash
 npm run check            # tests, no-comments, no-prose
 npm run eval:triggers    # live trigger test, needs the claude CLI
+npm run build:directory  # writes directory/kagent and directory/kagent-web
 ```
+
+`directory/` holds the text-only versions for the Claude plugin directory. They have no hooks and no scripts. `directory/build.mjs` generates them from the main files. Do not edit them by hand.

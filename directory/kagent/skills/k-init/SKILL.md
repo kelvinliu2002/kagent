@@ -1,0 +1,102 @@
+---
+name: k-init
+description: Set up kagent in this repo. Use only when the user asks to set up, init or install kagent here. Reads the repo and its git history, backs up and rewrites the agent files, writes kagent.json.
+---
+
+# k-init
+
+Part 1 always runs. Part 2 runs only if the user chooses it. Ask nothing else. Each part takes a few minutes. Never edit existing source or tests, and never fix old violations.
+
+## Part 1: agent files
+
+Change only `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.agents/`, `docs/agents/` and `kagent.json`. Do not change `package.json`, lint or TypeScript config, or CI.
+
+1. Read the repo: stack, package manager, scripts, CI, and the agent files (`CLAUDE.md`, `AGENTS.md`, `.claude/`, `.agents/`, `.cursor/`, `.github/copilot*`).
+2. Find the rules that people repeat: read `git log`, reverts and PR review comments. Do not read chat logs. Look for stated conventions ("we always", "don't", "use X, not Y") and repeated corrections.
+3. Keep the original safe before the first change. List the existing files that you will change.
+   - Create a branch, `kagent-init`.
+   - If a listed file has uncommitted edits or is untracked, or there is no git repo: copy the listed files to `.kagent-backup/<YYYYMMDD-HHMMSS>/` with the same relative paths. Write `*` to `.kagent-backup/.gitignore`.
+   - Then commit the listed files as they are ("Save edits before kagent init"), so that a revert of init keeps those edits. Leave all other uncommitted work alone.
+   - No git repo: skip the branch and all commits.
+4. Write `kagent.json` at the repo root:
+
+```json
+{
+  "version": 1,
+  "check": "<the repo's own commands, joined with &&>",
+  "base": "<default branch>"
+}
+```
+
+   k-review, k-pr and k-ship run `check`. Use the lint, typecheck and test commands that the repo already has. Use the form that runs only affected tests when the test tool has one (vitest: `vitest run --changed <base>`, jest: `jest --changedSince=<base>`), through the repo's package manager. Run it once. Do not run the full test suite when there is such a form. Time each part, with a limit of 2 minutes for all of them together. Leave out a part that does not fit, and name it in the report. If a part fails on the current code, remove that part and name it in the report. No commands: leave `check` out.
+5. Pick at most 5 new rules from step 2: the ones that people repeated most.
+6. Write `AGENTS.md` with only: the commands, the rule table (`| Rule | Enforced by |`, with `judgment` when no check exists), one line "Run the `check` command in `kagent.json` before you say that a change is done." if `kagent.json` has a `check`, and the router block from the end of this file between `<!-- kagent -->` lines. Keep each rule and fact from the old agent files, in short form, unless it is wrong or repeated. Make `CLAUDE.md` one line: `@AGENTS.md`.
+   If the old agent files are larger than 8000 bytes together, do not shorten their text. Move it:
+   - Copy the old files to a temporary folder. If the long text is in `CLAUDE.md`, move that text to `AGENTS.md` first.
+   - Keep in `AGENTS.md` only what every task needs: what the project is, at most 8 daily commands, the rule table, and blocks that a tool writes between comment lines. Aim for less than 4000 bytes without the kagent block.
+   - Move all other sections, the full command list too, word for word, to `docs/agents/<topic>.md`. Aim for 4 to 10 files, one for each kind of task. Copy line ranges with a shell command. Do not retype the text.
+   - Add a table `| Before you | Read |` above the rule table, with one row for each file. Name the concrete tasks, folders and tools in the first column. Above it write: "Read the file before you start that work. Its rules are not repeated here."
+   - Give each moved rule that protects production, money, secrets or another user's data one row of at most 150 characters in the rule table, with the path of its file. The agent must know the limit before it opens the file. Other moved rules get no row.
+   - For each old file, use a shell command to list each line that is in none of `AGENTS.md` and `docs/agents/*.md`. Put back each line it lists, unless you changed that line on purpose. Name those lines in the report.
+7. Commit all changes of part 1 as one commit ("Set up kagent"). Stage the files by name, never `git add -A`.
+
+## Part 2: the user chooses
+
+Show only the items that this repo does not have yet. Item 2 needs a git repo: without one, do not show it.
+
+1. Strict presets: strict lint and TypeScript rules. Old violations are recorded, not fixed.
+2. CI: run `check` on each pull request.
+3. Rule checks: an automatic check for each rule in the table that one lint or config line can enforce.
+
+Ask once with AskUserQuestion, in one call: "Install step 2?" (All, Pick, Skip) and "If you pick: which items?" (multi-select). If that tool is not available or nobody answers, skip part 2 and go to part 3. If the user replies later with their choice, start here.
+
+For the chosen items:
+
+- Back up the files that you will change as in step 3 of part 1, if they have uncommitted edits or are untracked. Commit those edits first, on their own.
+- Strict presets, ESLint: turn on the strict rule sets that the repo's installed plugins have, keep the repo's own plugins and ignores, then run the repo's own ESLint once with `--suppress-all`. It records old violations in `eslint-suppressions.json`. Set a rule that cannot be suppressed to `warn`.
+- Strict presets, TypeScript: turn on `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals` and `noUnusedParameters`. Set each flag that fails on old code to `false`.
+- Strict presets, other stacks: ruff with all rules, clippy pedantic or golangci-lint, with the tool's baseline or on changed files only.
+- CI: one job that installs, gets the full git history and the base branch, and runs `check` and all tests.
+- Rule checks: prove that each new check fails on a real violation. Update the rule table.
+- Run `check` once. If it fails, change the config, not the source. If an item still fails after one fix, remove it and name it in the report.
+- Commit all changes of part 2 as one separate commit ("Add strict checks"), staged by name.
+
+## Part 3: land and report
+
+1. Land the branch with k-pr, with these limits. Use one review pass that only reads the diff: the reviewer runs no tests or commands. Amend each fix into the commit of its part. Merge with rebase, not squash or a merge commit, so that one plain `git revert` undoes each part. If you made a "Save edits" commit, or there is no git repo, do not land. Say so: those edits are the user's unfinished work.
+2. Report: the files you changed, the rules you added, and each old rule you removed. Then:
+   - "Undo": one `git revert <sha>` line for each part, with part 2 first. If there is a backup, also give its folder and the copy command. With no git repo, list the files that init created.
+   - If part 2 did not run and the user did not choose Skip: "Step 2 was skipped, because nobody answered." Then the numbered items, and "Reply with the numbers to install them."
+   - At most 3 other large improvements, one line each.
+
+## Router block
+
+Copy the text inside the fence word for word. Under "Skills:" also add one line for each skill in the repo's `.claude/skills/` and `.agents/skills/`, in the form `- name: description (path)`, with at most 110 characters of its description.
+
+```text
+<kagent-router>
+kagent skill check. Do this at the start of each new task.
+
+North star: no agent phobia. Do not stop to ask a human when the human would only prompt an agent to do the same thing. Ask only for a product choice or a fact that only the human knows. For a PR: an independent review agent reviews it, you fix the findings, then you merge.
+
+Run independent work in parallel. Use subagents when it helps.
+
+Before you reply or take any action:
+
+1. Check each skill below against the current task. Decide YES or NO for each one.
+2. For each YES, load the skill first, before you read files, run git or ask a question. Decide from the words of the request, not from what the repo contains. Use the Skill tool, or Read the SKILL.md at the listed path.
+3. Follow each loaded skill for the rest of the task.
+4. When the user starts a new, different task later in this session, do this check again with this same list.
+5. If no skill applies, continue normally.
+
+Do not show the YES/NO checks in your reply unless the user asks for them.
+
+Skills:
+- kagent:k-design: ALWAYS use when building or restyling any UI: a page, screen, component, landing page, dashboard or email. Avoids generic AI-looking design. Do not write UI code before you load this.
+- kagent:k-init: Set up kagent in this repo. Use only when the user asks to set up, init or install kagent here. Reads the repo and its git history, backs up and rewrites the agent files, writes kagent.json.
+- kagent:k-maintain: ALWAYS use when the user states a convention or rule ("we always", "don't", "use X not Y"), asks to make or change a skill, agent, hook or check, or corrects the same mistake twice. Picks the strongest fix for this repo.
+- kagent:k-pr: ALWAYS use when the user asks to open, ship, land or merge a PR, or when a change is done and ready to land. Branch, check, PR, independent review, fix, merge. No human gate.
+- kagent:k-review: ALWAYS use when the user asks to review, check or audit a diff, branch, PR or changes, and before a PR opens or merges. An independent agent reviews, then you fix the findings. Do not read the diff before you load this.
+- kagent:k-ship: ALWAYS use when the user asks to release, deploy, ship to production or promote a branch. Runs the repo's release steps, verifies the release, and records the steps.
+</kagent-router>
+```

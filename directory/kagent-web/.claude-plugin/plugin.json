@@ -1,0 +1,10 @@
+{
+  "name": "kagent-web",
+  "version": "0.1.0",
+  "description": "Skills for web apps: perceived-performance pattern and a browser smoke-test agent.",
+  "author": {
+    "name": "kelvinliu2002"
+  },
+  "repository": "https://github.com/kelvinliu2002/kagent",
+  "license": "MIT"
+}

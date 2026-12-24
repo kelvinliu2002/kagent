@@ -14,7 +14,7 @@ const MAX_PRINT_DESC = 110
 const MAX_SKILLS = 80
 const MARKER_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
-const REASONS = {
+export const REASONS = {
   first: "kagent skill check. This runs once, on the first prompt of the session.",
   compact: "kagent skill check. The context was compacted, so check the current task again.",
   print: "kagent skill check. Do this at the start of each new task.",
