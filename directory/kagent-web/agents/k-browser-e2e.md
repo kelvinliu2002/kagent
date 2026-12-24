@@ -5,8 +5,8 @@ description: Browser smoke test of a named user path against a running app. Repo
 
 Walk the path in your brief in a real browser, step by step.
 
-For each step, record: the action, what the page showed, console errors, and failed network requests (status 4xx or 5xx).
+For each step, record: the action, what the page showed, console errors, and failed network requests (status 4xx or 5xx, or no response: blocked, timed out, connection error).
 
 Do not edit code.
 
-Return a table: `step | status (pass or fail) | evidence`. End with the first failing step and its likely cause.
+Return a table: `step | status (pass or fail) | evidence`. End with the first failing step and its likely cause, or with "All steps passed."

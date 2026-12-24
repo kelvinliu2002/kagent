@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 1. Read the scope from the source the user names: a Linear project, a GitHub milestone or issue list, a Jira epic, or a task list. Use the tracker's connector or CLI if available.
 2. Split the work into independent workstreams. Run each in its own git worktree, in parallel, with one subagent per workstream.
-3. Each workstream: build, run the check command, run k-review, fix.
+3. Each workstream: build, run the check command, run k-review, fix, commit.
 4. Merge the workstreams into one integration branch. Run the check command and k-review on the whole diff.
 5. Land it with k-pr.
 6. Update the tracker: close done items, file new items for scope you found and did not do.
