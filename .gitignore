@@ -1,0 +1,9 @@
+node_modules/
+.kagent-backup/
+.DS_Store
+.env*
+*.log
+*.jsonl
+*.tgz
+kagent-snapshots/
+kagent-benchmark-*/

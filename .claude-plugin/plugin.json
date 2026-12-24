@@ -1,0 +1,8 @@
+{
+  "name": "kagent",
+  "version": "0.1.0",
+  "description": "Universal agent base: guidelines, skills and a router that makes skills trigger without a /command.",
+  "author": { "name": "kelvinliu2002" },
+  "repository": "https://github.com/kelvinliu2002/kagent",
+  "license": "MIT"
+}

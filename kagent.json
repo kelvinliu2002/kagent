@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "check": "npm run check",
+  "base": "main",
+  "comments": { "allow": [], "ignore": ["test/fixtures/**"] },
+  "prose": { "allow": ["core/*.md", "agents/*.md", "packs/*/agents/*.md", "packs/*/README.md"], "budget": { "README.md": 6000 } }
+}

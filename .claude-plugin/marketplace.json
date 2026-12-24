@@ -1,0 +1,10 @@
+{
+  "name": "kagent",
+  "owner": { "name": "kelvinliu2002" },
+  "description": "kagent and its packs: a universal agent base for Claude Code.",
+  "plugins": [
+    { "name": "kagent", "source": "./", "description": "Universal agent base: skill router, north star, core skills and checks." },
+    { "name": "kagent-web", "source": "./packs/web", "description": "Pack for web apps: perceived performance and browser smoke tests." },
+    { "name": "kagent-convex", "source": "./packs/convex", "description": "Pack for Convex backends: edit guidance and migrations." }
+  ]
+}

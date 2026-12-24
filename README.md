@@ -1,3 +1,76 @@
 # kagent
 
-Agent framework, agent guidelines, and skills.
+A universal agent base for Claude Code and Codex. Install it first in every repo. Project rules go on top.
+
+**North star: no agent phobia.** An agent does not stop for a human when the human would only prompt an agent to do the same thing.
+
+Status: v0.1.0. Tested with Claude Code. **Codex support is untested.**
+
+## Install (Claude Code)
+
+```bash
+claude plugin marketplace add kelvinliu2002/kagent
+claude plugin install kagent@kagent
+claude plugin install kagent-web@kagent      # optional
+claude plugin install kagent-convex@kagent   # optional
+```
+
+Try a local copy for one session: `claude --plugin-dir <path to your clone>`.
+
+Then, in a repo, say "set up kagent". The hooks of the core plugin do nothing until k-init has run in that repo. The skills, the reviewer agent and the packs are available in every repo where the plugin is enabled.
+
+## Install (Codex, untested)
+
+```bash
+codex plugin marketplace add kelvinliu2002/kagent
+```
+
+Nobody has tested kagent in Codex yet: not the install command, the manifest or the marketplace format. The Codex plugin has no hooks, so k-init writes the router text into `AGENTS.md`.
+
+## What is in it
+
+| Part | What it does |
+| --- | --- |
+| Router hook | After k-init, on the first prompt of a session (and after `/clear` or compaction), loads `core/CORE.md` and the skill list, so skills trigger without a command. Adds nothing when `CLAUDE.md` already loads the router text. |
+| Verify hook | When Claude stops with changed files, runs the repo's `check` command from `kagent.json`. On failure, Claude keeps working. |
+| k-init | Sets up a repo: reads the repo and its past chats, writes `kagent.json`, a short `AGENTS.md` and the rule table. Moves the sections of a large agent file, word for word, to `docs/agents/`, and tells the agent when to read each one. Changes agent files only. Then asks once if it must also install the checks, presets and CI. Backs up uncommitted edits. One revert undoes each part. |
+| k-maintain | Turns a stated rule or a repeated mistake into a check. Decides kagent PR or repo change. Installs the checks and presets below on request. |
+| k-design | UI work without generic AI-looking design. |
+| k-review | Independent reviewer agent with fresh context, then fixes. Rejects a finding only after it ran the exact case. |
+| k-pr | Branch, check, PR, review, fix, merge. No human gate. |
+| k-ship | Release steps, smoke test, rollback. |
+| k-autopilot | Manual: a whole project from any tracker to merged PRs. |
+| no-comments | Fails on comments, except tool directives with a reason and `why:` comments. |
+| no-prose | Fails on Markdown outside an allowlist, and on a `CLAUDE.md` or `AGENTS.md` over budget. |
+| presets | Strict TypeScript and ESLint configs. |
+| kagent-web | k-web-perf skill, k-browser-e2e agent. |
+| kagent-convex | Guidance before Convex edits, k-convex-migrations skill. |
+
+## What kagent runs
+
+All hooks are plain Node scripts in this repo. They make no network calls.
+
+- **Router hook** (first prompt, `/clear`, compaction): looks for `kagent.json`, and reads `CLAUDE.md`, `AGENTS.md` and the name and description of the kagent, repo and personal (`~/.claude/skills`) skills. It keeps a small marker file for each session in the plugin data folder.
+- **Stop hook** (Claude stops with changed files): runs the `check` command from the repo's `kagent.json` in a shell. **That command comes from the repo.** Read `kagent.json` before you use kagent in a repo that you do not trust.
+- **k-init** (only when you ask): reads the messages you typed in past Claude Code and Codex chats for this repo, from the log files on your machine, to find your rules. No kagent script sends them anywhere. They become part of your Claude session, as any file that Claude reads. It also runs the lint, typecheck and test commands of the repo, commits its changes, and lands them with k-pr.
+- **k-init, k-pr, k-ship, k-autopilot, k-maintain**: tell Claude to use your own `git`, `gh`, tracker and release commands. These can push, merge and deploy without a stop for your approval. Your Claude Code permission settings still apply.
+
+## kagent.json
+
+```json
+{
+  "version": 1,
+  "check": "npm run check",
+  "base": "main",
+  "comments": { "allow": [], "ignore": [] },
+  "prose": { "allow": [], "budget": { "CLAUDE.md": 4000, "AGENTS.md": 4000 } },
+  "release": []
+}
+```
+
+## Develop
+
+```bash
+npm run check            # tests, no-comments, no-prose
+npm run eval:triggers    # live trigger test, needs the claude CLI
+```

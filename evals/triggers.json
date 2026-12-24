@@ -1,0 +1,8 @@
+{
+  "k-init": { "load": ["set up kagent in this repo", "install kagent here", "init kagent for this project"], "skip": ["what does this function return?"] },
+  "k-maintain": { "load": ["we always use pnpm here, not npm", "don't put business logic in route handlers", "make a skill that formats our changelog"], "skip": ["rename this variable to count"] },
+  "k-design": { "load": ["build a landing page for this app", "restyle the settings screen", "make a dashboard for these metrics"], "skip": ["fix the off-by-one in the pager logic"] },
+  "k-review": { "load": ["review this diff", "check my PR before I merge", "audit the changes on this branch"], "skip": ["write a haiku about git"] },
+  "k-pr": { "load": ["open a PR for this", "ship it", "land this change"], "skip": ["explain what a pull request is"] },
+  "k-ship": { "load": ["release to production", "deploy the latest main", "promote dev to prod"], "skip": ["how do deploys work in general?"] }
+}

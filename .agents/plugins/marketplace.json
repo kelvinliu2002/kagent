@@ -1,0 +1,13 @@
+{
+  "name": "kagent",
+  "owner": { "name": "kelvinliu2002" },
+  "plugins": [
+    {
+      "name": "kagent",
+      "source": { "source": "local", "path": "./" },
+      "description": "Universal agent base: core skills and checks.",
+      "category": "Coding",
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" }
+    }
+  ]
+}

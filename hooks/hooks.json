@@ -1,0 +1,14 @@
+{
+  "description": "kagent: router on the first prompt, after /clear and after compaction; the project's check command when Claude stops with changed files.",
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/kagent-router.mjs\"", "timeout": 10 }] }
+    ],
+    "SessionStart": [
+      { "matcher": "clear|compact", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/kagent-router.mjs\"", "timeout": 10 }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/kagent-verify.mjs\"", "timeout": 600 }] }
+    ]
+  }
+}
