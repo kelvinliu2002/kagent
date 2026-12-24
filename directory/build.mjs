@@ -44,7 +44,7 @@ export function routerBlock(files) {
   const skills = Object.entries(files)
     .filter(([file]) => file.endsWith("/SKILL.md"))
     .map(([, text]) => parseFrontmatter(text))
-    .filter((fm) => fm["disable-model-invocation"] !== "true")
+    .filter((fm) => String(fm["disable-model-invocation"]).toLowerCase() !== "true")
     .map((fm) => `- kagent:${fm.name}: ${fm.description}`)
   return read("core/ROUTER.md")
     .replace("{{REASON}}", () => REASONS.print)

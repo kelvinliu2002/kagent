@@ -9,9 +9,10 @@ const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "di
 const PLUGINS = ["kagent", "kagent-web"]
 const onDisk = PLUGINS.flatMap((name) =>
   fs
-    .readdirSync(path.join(DIR, name), { recursive: true, withFileTypes: true })
-    .filter((e) => !e.isDirectory())
-    .map((e) => path.relative(DIR, path.join(e.parentPath, e.name)).split(path.sep).join("/"))
+    .readdirSync(path.join(DIR, name), { recursive: true })
+    .map((file) => path.join(name, file))
+    .filter((file) => !fs.statSync(path.join(DIR, file)).isDirectory())
+    .map((file) => file.split(path.sep).join("/"))
 )
 
 function problems(file, data) {

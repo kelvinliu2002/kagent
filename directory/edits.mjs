@@ -24,11 +24,11 @@ export const EDITS = {
     ["`<kagent>` is the folder two levels above this file. Part 1", "Part 1"],
     [
       /2\. Read past chats for this repo\.[\s\S]*?(?=3\. Keep the original safe)/,
-      "2. Find the rules that people repeat: read `git log`, reverts and PR review comments. Do not read chat logs. Look for stated conventions (\"we always\", \"don't\", \"use X, not Y\") and repeated corrections.\n",
+      "2. Find the rules that people repeat: read `git log`, reverts and PR review comments. Do not read chat logs. Look for stated conventions (\"we always\", \"don't\", \"use X, not Y\") and repeated corrections. No git repo: use only the rules in the old agent files.\n",
     ],
     [
-      /   ```json\n {3}\{\n {5}"version": 1,[\s\S]*?\n {3}```\n/,
-      '\n```json\n{\n  "version": 1,\n  "check": "<the repo\'s own commands, joined with &&>",\n  "base": "<default branch>"\n}\n```\n\n',
+      /4\. Write `kagent\.json` at the repo root:\n {3}```json\n[\s\S]*?\n {3}```\n/,
+      '4. Write `kagent.json` at the repo root: `{ "version": 1, "check": "<the repo\'s own commands, joined with &&>", "base": "<default branch>" }`.\n',
     ],
     ["`check` runs each time an agent stops with changed files.", "k-review, k-pr and k-ship run `check`."],
     ["(vitest: `npx vitest run --changed <base>`, jest: `npx jest --changedSince=<base>`)", "(vitest: `vitest run --changed <base>`, jest: `jest --changedSince=<base>`), through the repo's package manager"],

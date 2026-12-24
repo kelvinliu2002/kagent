@@ -3,7 +3,7 @@
 For web apps: a performance skill and a browser smoke-test agent. It works alone or together with the `kagent` plugin.
 
 - **k-web-perf** (skill): loads when Claude adds or changes a route, page, data fetch, mutation or loading state. It asks for instant feedback, skeletons that match the layout, and optimistic updates.
-- **k-browser-e2e** (agent): walks a user path that you name in a real browser. It reports each step with console errors and failed network requests. It does not edit code.
+- **k-browser-e2e** (agent): walks a user path that you name in a real browser. It reports each step with console errors and failed network requests. It is told not to edit code.
 
 ## Try it
 

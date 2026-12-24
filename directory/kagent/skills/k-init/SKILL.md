@@ -12,22 +12,13 @@ Part 1 always runs. Part 2 runs only if the user chooses it. Ask nothing else. E
 Change only `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.agents/`, `docs/agents/` and `kagent.json`. Do not change `package.json`, lint or TypeScript config, or CI.
 
 1. Read the repo: stack, package manager, scripts, CI, and the agent files (`CLAUDE.md`, `AGENTS.md`, `.claude/`, `.agents/`, `.cursor/`, `.github/copilot*`).
-2. Find the rules that people repeat: read `git log`, reverts and PR review comments. Do not read chat logs. Look for stated conventions ("we always", "don't", "use X, not Y") and repeated corrections.
+2. Find the rules that people repeat: read `git log`, reverts and PR review comments. Do not read chat logs. Look for stated conventions ("we always", "don't", "use X, not Y") and repeated corrections. No git repo: use only the rules in the old agent files.
 3. Keep the original safe before the first change. List the existing files that you will change.
    - Create a branch, `kagent-init`.
    - If a listed file has uncommitted edits or is untracked, or there is no git repo: copy the listed files to `.kagent-backup/<YYYYMMDD-HHMMSS>/` with the same relative paths. Write `*` to `.kagent-backup/.gitignore`.
    - Then commit the listed files as they are ("Save edits before kagent init"), so that a revert of init keeps those edits. Leave all other uncommitted work alone.
    - No git repo: skip the branch and all commits.
-4. Write `kagent.json` at the repo root:
-
-```json
-{
-  "version": 1,
-  "check": "<the repo's own commands, joined with &&>",
-  "base": "<default branch>"
-}
-```
-
+4. Write `kagent.json` at the repo root: `{ "version": 1, "check": "<the repo's own commands, joined with &&>", "base": "<default branch>" }`.
    k-review, k-pr and k-ship run `check`. Use the lint, typecheck and test commands that the repo already has. Use the form that runs only affected tests when the test tool has one (vitest: `vitest run --changed <base>`, jest: `jest --changedSince=<base>`), through the repo's package manager. Run it once. Do not run the full test suite when there is such a form. Time each part, with a limit of 2 minutes for all of them together. Leave out a part that does not fit, and name it in the report. If a part fails on the current code, remove that part and name it in the report. No commands: leave `check` out.
 5. Pick at most 5 new rules from step 2: the ones that people repeated most.
 6. Write `AGENTS.md` with only: the commands, the rule table (`| Rule | Enforced by |`, with `judgment` when no check exists), one line "Run the `check` command in `kagent.json` before you say that a change is done." if `kagent.json` has a `check`, and the router block from the end of this file between `<!-- kagent -->` lines. Keep each rule and fact from the old agent files, in short form, unless it is wrong or repeated. Make `CLAUDE.md` one line: `@AGENTS.md`.
