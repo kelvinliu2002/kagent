@@ -36,9 +36,9 @@ Run "set up kagent" first. It writes the skill list into `AGENTS.md`, so that th
 
 This plugin is only text. It has no hooks, scripts, servers or network calls of its own, and it does not read your chat history. The skills tell Claude to do these things:
 
-- **k-init** changes the agent files of the repo (`AGENTS.md`, `CLAUDE.md`, `.claude/`, `.agents/`, `docs/agents/`, `kagent.json`), so later sessions in that repo follow the rules in them. It runs only when you ask. It also reads git history and PR comments, runs the lint, typecheck and test commands of the repo, and commits its changes. If you have uncommitted edits in those files, it copies the files to `.kagent-backup/` and commits your edits first, as a separate commit. Then it asks if it must also make the lint and TypeScript config stricter, add a CI job, and add checks for your rules. It does those only if you choose them. At the end the `k-reviewer` agent reads the diff once. The result stays on a local branch, `kagent-init`.
+- **k-init** changes the agent files of the repo (`AGENTS.md`, `CLAUDE.md`, `.claude/`, `.agents/`, `docs/agents/`, `kagent.json`), so later sessions in that repo follow the rules in them. It runs only when you ask. It also reads git history and PR comments, runs the lint, typecheck and test commands of the repo, and commits its changes. If you have uncommitted edits in those files, it copies the files to `.kagent-backup/` and commits your edits first, as a separate commit. Then it asks if it must also make the lint and TypeScript config stricter, add a CI job, and add checks for your rules. It does those only if you choose them. At the end the `k-reviewer` agent reads the diff once. In a git repo, the result stays on a local branch, `kagent-init`.
 - **k-maintain** loads when you state a rule. It changes the code that the rule is about, types, lint config, CI, tests, rule table or `.claude/skills/` of the repo, so that later sessions follow the rule.
-- **k-recall** loads when you ask about earlier work. It reads git history, branches and uncommitted changes, and PRs, issues, CI runs and other sources that you connected (tracker, chat, docs, error tracking). It starts at most 5 subagents that only read. It changes no files. If you asked to resume the work, Claude then continues with the local work.
+- **k-recall** loads when you ask about earlier work. It reads git history, branches and uncommitted changes, and PRs, issues, CI runs and other sources that you connected (tracker, chat, docs, error tracking). It starts at most 5 subagents that only read. The recall itself changes no files. If you asked to resume the work, Claude then continues with the local work.
 - **k-catchup, k-own-words** use the current conversation. k-catchup also checks the state of the PRs, CI runs and agents in it.
 - **k-ship** also writes the release steps that it found to `kagent.json`.
 - **k-pr, k-ship** use your own `git` and `gh`. k-ship only reads with them. When you ask for a PR, k-pr commits, sends the branch to your remote and opens the PR. It sends its later CI fixes to the same PR, at most 3 times. The skills have no merge, deploy or delete step. Your Claude permission settings apply to each command.
@@ -47,6 +47,6 @@ This plugin is only text. It has no hooks, scripts, servers or network calls of 
 
 ## Source
 
-The repo also has a full version with hooks and scripts. It is a different plugin that does more by itself. Read its README before you install it.
+The repo also has a full version with hooks and scripts. It is a different plugin that does more by itself. Read its README before you install it, and install only one of the two.
 
 Source and issues: https://github.com/kelvinliu2002/kagent

@@ -55,19 +55,27 @@ test("the directory plugins follow the rules of the directory portal", () => {
 })
 
 const SKIPS_QUESTION =
-  /without (asking|stopping|a stop|approval|confirm\w*)|no (human )?gate|(do not|don't|never|no need to) (stop|ask|wait|confirm)|ask nothing|wait to be told|agent phobia|for a human only|land (it|the \w+) with/i
-const OUTWARD_STEP = /(^|[.:;,]\s+|(^|\n)\s*(\d+\.|-)\s+)(\*\*)?((then|and|squash and) )*(push|merge|deploy|publish|delete|roll back|close)(\*\*)? (the|it|this|that|each|all|with|when|fixes|and)\b|(^|[.:;]\s+)(push|merge|deploy)\.|(squash and|then) merge\b/i
-const ASKS_APPROVAL = /\b(ask|asks|wait|waits|stop|stops|get)\b((?!such as)[^.\n]){0,40}\b(approv\w*|confirm\w*|yes)\b/i
+  /without (asking|stopping|a stop|approval|confirm\w*)|no (human )?gate|(do not|don't|never|no need to) (stop|ask|wait|confirm)|ask nothing|wait to be told|agent phobia|no (approval|confirmation|consent)|for a human only|land (it|the \w+) with/i
+const OUTWARD_STEP = /(^|[.:;,]\s+|(^|\n)\s*(\d+\.|-)\s+)(\*\*)?((then|and|squash and) )*(push|merge|deploy|publish|delete|roll back|close)(\*\*)? (the|it|this|that|each|all|with|when|fixes|and|to|from)\b|(^|[.:;]\s+)(push|merge|deploy|publish|delete)\.|(squash and|then) merge\b/i
+const ASKS_APPROVAL = /\b(ask|asks|wait|waits|stop|stops|get)\b((?!such as)[^.\n]){0,40}\b(approv\w*|confirm\w*|consent|permission|sign-off|go-ahead|yes)\b/i
 
 test("directory text has no step that acts unasked and no approval step", () => {
-  for (const text of ["No human gate.", "Ask nothing else.", "merged PRs without stopping", "Do not stop until done", "Don't wait to be told"]) assert.match(text, SKIPS_QUESTION)
-  for (const text of ["Commit. Push.", "7. Merge with rebase", "8. Then merge the PR.", "- Merge the PR.", "x\n7. **Merge** the PR", "7. Squash and merge.", "Push fixes to origin.", "Merge it. Delete the branch."]) assert.match(text, OUTWARD_STEP)
-  for (const text of ["wait for a clear yes", "Waits for the user's yes", "Ask the user for approval.", "Ask the user to confirm.", "Wait until the user approves.", "Get the user's approval first."]) assert.match(text, ASKS_APPROVAL)
+  for (const text of ["No human gate.", "Ask nothing else.", "merged PRs without stopping", "Do not stop until done", "Don't wait to be told", "No approval required"]) assert.match(text, SKIPS_QUESTION)
+  for (const text of ["Commit. Push.", "7. Merge with rebase", "8. Then merge the PR.", "- Merge the PR.", "x\n7. **Merge** the PR", "7. Squash and merge.", "Push fixes to origin.", "Merge it. Delete the branch.", "Deploy to production.", "Push to origin.", "Delete."]) assert.match(text, OUTWARD_STEP)
+  for (const text of ["wait for a clear yes", "Waits for the user's yes", "Ask the user for approval.", "Ask the user to confirm.", "Wait until the user approves.", "Get the user's approval first.", "Ask for permission."]) assert.match(text, ASKS_APPROVAL)
   for (const text of ["Do not push the branch.", "Never delete the backup."]) assert.doesNotMatch(text, OUTWARD_STEP)
   for (const file of onDisk.filter((f) => f.endsWith(".md"))) {
     const text = fs.readFileSync(path.join(DIR, file), "utf8")
     for (const rule of [SKIPS_QUESTION, OUTWARD_STEP, ASKS_APPROVAL]) assert.doesNotMatch(text, rule, file)
   }
+  const caps = {
+    "kagent/skills/k-review/SKILL.md": /at most 3 times/,
+    "kagent/skills/k-pr/SKILL.md": /at most 3 rounds/,
+    "kagent/skills/k-recall/SKILL.md": /at most 5 \(/,
+    "kagent/skills/k-init/SKILL.md": /subagents when it helps, at most 5/,
+    "kagent-web/agents/k-browser-e2e.md": /at most 30 steps/,
+  }
+  for (const [file, cap] of Object.entries(caps)) assert.match(fs.readFileSync(path.join(DIR, file), "utf8"), cap, file)
   assert.match(fs.readFileSync(path.join(DIR, "kagent/agents/k-reviewer.md"), "utf8"), /^tools: Read, Grep, Glob$/m)
 })
 

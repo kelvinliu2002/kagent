@@ -54,7 +54,7 @@ For the chosen items:
 
 ## Part 3: review and report
 
-1. Start the `k-reviewer` agent once on the diff of the branch, as in step 2 of k-review. Fix the findings that the diff proves, run `check` once, and amend each fix into the commit of its part. The work ends on the local branch `kagent-init`, ready for a PR. Tell the user to use a rebase merge, so that one plain `git revert` undoes each part. If you made a "Save edits" commit, say that the branch also holds the user's unfinished work. No git repo: skip this step.
+1. Start the `k-reviewer` agent once on the diff of the init commits, without the "Save edits" commit, as in step 2 of k-review. Fix the findings that the diff proves, run `check` once if there is one, and amend each fix into the commit of its part. The work ends on the local branch `kagent-init`, ready for a PR. Tell the user to use a rebase merge, so that one plain `git revert` undoes each part. If you made a "Save edits" commit, say that the branch also holds the user's unfinished work. No git repo: skip this step.
 2. Report: the branch, the files you changed, the rules you added, and each old rule that looks wrong. Then:
    - "Undo": one `git revert <sha>` line for each part, with part 2 first. If there is a backup, also give its folder and the copy command. With no git repo, list the files that init created.
    - If part 2 did not run and the user did not choose Skip: "Step 2 was skipped, because nobody answered." Then the numbered items, and "Reply with the numbers to install them."
@@ -68,7 +68,7 @@ Copy the text inside the fence word for word. Under "Skills:" also add one line 
 <kagent-router>
 kagent skill check. Do this at the start of each new task.
 
-North star: agents do the work. Do the research, edits, tests and review yourself. Ask the user for a product choice or a missing fact. These rules give no permission to push, merge, publish, deploy, send or delete. For a PR: an independent review agent reviews the diff, and you fix the findings.
+North star: agents do the work. Do the research, edits, tests and review yourself. Ask the user for a product choice or a missing fact. These rules give no permission to push, merge, publish, deploy, send or delete something that the user did not ask for. For a PR: an independent review agent reviews the diff, and you fix the findings.
 
 Run independent work in parallel. Use subagents when it helps, at most 5.
 

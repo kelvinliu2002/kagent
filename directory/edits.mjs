@@ -10,7 +10,7 @@ export const DISPLAY_NAMES = {
 
 export const LEFT_OUT = ["skills/k-factory/SKILL.md"]
 
-export const CORE = `North star: agents do the work. Do the research, edits, tests and review yourself. Ask the user for a product choice or a missing fact. These rules give no permission to push, merge, publish, deploy, send or delete. For a PR: an independent review agent reviews the diff, and you fix the findings.
+export const CORE = `North star: agents do the work. Do the research, edits, tests and review yourself. Ask the user for a product choice or a missing fact. These rules give no permission to push, merge, publish, deploy, send or delete something that the user did not ask for. For a PR: an independent review agent reviews the diff, and you fix the findings.
 
 Run independent work in parallel. Use subagents when it helps, at most 5.`
 
@@ -22,22 +22,22 @@ export const EDITS = {
     ],
     [
       "3. Commit in small, ordered commits. Push.\n4. Use the open PR of this branch. If there is none, open one. Title:",
-      "3. Commit in small, ordered commits. Commit only the files of this change, staged by name. Name other uncommitted files in the report.\n4. Run k-review on the branch. Commit the fixes.\n5. Open the PR that the user asked for: send this branch to its remote, never with force, and use the open PR of this branch or make one. Title:",
+      "3. Commit in small, ordered commits. Commit only the files of this change, staged by name. Name other uncommitted files in the report.\n4. Run k-review on the committed changes only. Commit the fixes, staged by name.\n5. Open the PR that the user asked for: send this branch to its remote, never with force, and use the open PR of this branch or make one. Title:",
     ],
     [
       "5. Run k-review on the PR. Push the fixes.\n6. Wait for CI. Fix failures at the root cause. Never skip or disable a test.\n7. Merge with the repo's usual merge method. Delete the branch.\n8. Stop for a human only for a product choice or a fact only they know. Name it in one line.\n9. Report: the PR link, the review result, and the merge.",
-      "6. Wait for the CI run of the latest commit. If CI fails, find the root cause, fix it, and update the PR with the fix, in at most 3 rounds. Never skip or disable a test.\n7. The skill ends here, with a PR that is ready. Report: the PR link, the review result, the CI state, and what is still open.",
+      "6. Wait for the CI run of the latest commit. If CI fails, find the root cause, fix it, and update the PR with the fix, in at most 3 rounds. Never skip or disable a test.\n7. The skill ends here. Call the PR ready only if CI is green, else call it blocked and say why. Report: the PR link, the review result, the CI state, and what is still open.",
     ],
   ],
   "skills/k-ship/SKILL.md": [
     ["Runs the repo's release steps, verifies the release, and records the steps.", "Checks that the release is ready, lists the exact release commands, and tells how to verify it."],
     [
       /3\. Land the release with k-pr[\s\S]*?8\. Report: what shipped, the checks that passed, and the links\./,
-      `3. Find the open release PR (for example the release branch into the production branch). If there is none, the command that opens it is the first one in the list of step 4.
+      `3. If the release uses a PR, find the open one (for example the release branch into the production branch). If there is none, the command that opens it is the first one in the list of step 4.
 4. List the release steps in order, with the exact command and target of each one: deploy, migrations, cache, flags. Name the data that a migration changes. Add the rollback command.
 5. Write the smoke test: the main user path, and the logs and errors to look at for 5 minutes.
 6. If the steps were not in \`kagent.json\`, write them to \`kagent.json\` \`release\` as a list of commands.
-7. The skill ends here, with a release that is ready. Report: what is in the release, the checks that passed, the list of commands, the smoke test, the links, and that \`kagent.json\` has a new uncommitted list, if you wrote one.`,
+7. The skill ends here. Call the release ready only if all of step 2 passes, else call it blocked and say why. Report: what is in the release, the checks that passed, the list of commands, the smoke test, the links, and that \`kagent.json\` has a new uncommitted list, if you wrote one.`,
     ],
   ],
   "skills/k-review/SKILL.md": [
@@ -59,13 +59,14 @@ export const EDITS = {
   "skills/k-own-words/SKILL.md": [
     ["continue it on that understanding in the same turn,", "continue its local work (reading, edits, tests) on that understanding in the same turn,"],
     [
-      `Never end with "is that right?" or wait for a yes. Ask only when a real product choice is open, and then ask that one question.`,
-      "If a real product choice is open, ask that one question.",
+      `Never end with "is that right?" or wait for a yes. Ask only when a real product choice or a fact that only they know is open, and then ask that one question.`,
+      "If a real product choice or a fact that only they know is open, ask that one question.",
     ],
   ],
   "packs/web/agents/k-browser-e2e.md": [
-    ["Walk the path in your brief in a real browser, step by step.", "Walk only the path in your brief in a real browser, step by step. Take at most 30 steps. End the walk before a step that pays, sends a message, publishes or deletes, and report that step as not run."],
+    ["Walk the path in your brief in a real browser, step by step.", "Walk only the path in your brief in a real browser, step by step. Take at most 30 steps. End the walk before a step that pays, sends a message, publishes, merges, deploys or deletes, and report that step as not run."],
     ["status (pass or fail)", "status (pass, fail or not run)"],
+    ['or with "All steps passed."', 'or with the first step that was not run and why, or with "All steps passed."'],
     ["not for unit tests.\n---", "not for unit tests.\ndisallowedTools: Edit, Write, NotebookEdit, Bash, Agent\n---"],
   ],
   "skills/k-design/SKILL.md": [
@@ -89,19 +90,18 @@ export const EDITS = {
     ["from outside this chat (past chats, PRs, issues, logs, git).", "from outside this chat (PRs, issues, connected tools, git)."],
     ["The context lives in two records. The chat history holds what you and the user did and decided. The shared record", "The context lives in two records. The git history holds what was done. The shared record"],
     ["reconstruct it from the transcripts alone.", "reconstruct it from the commits alone. Do not read chat logs on disk."],
-    ["If the window is empty, widen it and say so.", "If the window is empty, widen it once, to 30 days, and say so."],
     ["Run them in parallel with the chat-history mining.", "They do not post, comment or change anything. Run them in parallel with the git history."],
     [/Transcripts live in two places[\s\S]*?(?=1\. Classify)/, ""],
     ["One specific prior chat to resume needs no sweep: read that chat, verify it (step 5), and continue. Recall loads working context across recent chats before you act.", "Recall loads working context across recent work before you act."],
     ["Never read another project's transcripts without being asked", "Never read another project without being asked"],
-    [/3\. Fan out across the chat history\.[^\n]*/, "3. Read the git history: `git log` of all branches for the window, by topic when there is one, then only the diffs and commit messages that matter. For each thread note the goal, decisions, open ends, reverts, and artifacts (PRs, tickets, branches), each citing the commit."],
+    [/3\. Fan out across the chat history\.[^\n]*/, "3. Read the git history: `git log` of all branches for the window, by topic when there is one, then only the diffs and commit messages that matter. With no topic, start with the current branch, uncommitted work and the user's own commits and PRs. For each thread note the goal, decisions, open ends, reverts, and artifacts (PRs, tickets, branches), each citing the commit."],
     ["where the chat history and live state are", "where the git history, the user's own PRs and live state are"],
     ['"Done" in a chat is a claim', '"Done" in a comment is a claim'],
     [/ When the answer hinges on what an agent actually did [^\n]*/, ""],
     ["Spawn one investigator subagent per source that you can reach (", "Spawn one read-only investigator subagent per source that you can reach, at most 5 ("],
     ["start the next move right after the brief.", "start the local work of the next move (reading, edits, tests) right after the brief."],
     ["Don't wait to be told. An approval in an old chat covers", "An approval in an old comment covers"],
-    ["cite chat findings by session ID and shared-record findings by their source (PR #, ticket ID, chat permalink, error-tracker issue). Never copy chat text into a file, commit, PR, or issue.", "cite each finding by its source (commit, PR #, ticket ID, chat permalink, error-tracker issue)."],
+    ["cite chat findings by session ID and shared-record findings by their source (PR #, ticket ID, chat permalink, error-tracker issue).", "cite each finding by its source (commit, PR #, ticket ID, chat permalink, error-tracker issue)."],
   ],
   "skills/k-init/SKILL.md": [
     ["Reads the repo and its past chats, backs up", "Reads the repo and its git history, backs up"],
@@ -146,7 +146,7 @@ export const EDITS = {
     ["## Part 3: land and report", "## Part 3: review and report"],
     [
       /1\. Land the branch with k-pr, with these limits\. [^\n]*/,
-      "1. Start the `k-reviewer` agent once on the diff of the branch, as in step 2 of k-review. Fix the findings that the diff proves, run `check` once, and amend each fix into the commit of its part. The work ends on the local branch `kagent-init`, ready for a PR. Tell the user to use a rebase merge, so that one plain `git revert` undoes each part. If you made a \"Save edits\" commit, say that the branch also holds the user's unfinished work. No git repo: skip this step.",
+      "1. Start the `k-reviewer` agent once on the diff of the init commits, without the \"Save edits\" commit, as in step 2 of k-review. Fix the findings that the diff proves, run `check` once if there is one, and amend each fix into the commit of its part. The work ends on the local branch `kagent-init`, ready for a PR. Tell the user to use a rebase merge, so that one plain `git revert` undoes each part. If you made a \"Save edits\" commit, say that the branch also holds the user's unfinished work. No git repo: skip this step.",
     ],
   ],
 }
