@@ -95,7 +95,7 @@ test("a repo with no own skills gets the north star and the kagent skills", () =
   const out = run(env, prompt(env, "s1"))
   assert.match(out.additionalContext, /North star: no agent phobia/)
   assert.match(out.additionalContext, /- kagent:k-review:/)
-  assert.doesNotMatch(out.additionalContext, /k-autopilot/)
+  assert.doesNotMatch(out.additionalContext, /k-factory/)
 })
 
 test("the router text carries the north star", () => {

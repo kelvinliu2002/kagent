@@ -1,10 +1,10 @@
 ---
-name: k-autopilot
-description: Run a whole scoped project to merged PRs without stopping. Works from any tracker (Linear, GitHub, Jira) or a plain task list. Use for /k-autopilot.
+name: k-factory
+description: Run a whole scoped project to merged PRs without stopping. Works from any tracker (Linear, GitHub, Jira) or a plain task list. Use for /k-factory.
 disable-model-invocation: true
 ---
 
-# k-autopilot
+# k-factory
 
 1. Read the scope from the source the user names: a Linear project, a GitHub milestone or issue list, a Jira epic, or a task list. Use the tracker's connector or CLI if available.
 2. Split the work into independent workstreams. Run each in its own git worktree, in parallel, with one subagent per workstream.

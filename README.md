@@ -42,7 +42,7 @@ Nobody has tested kagent in Codex yet: not the install command, the manifest or 
 | k-review | Independent reviewer agent with fresh context, then fixes. Rejects a finding only after it ran the exact case. |
 | k-pr | Branch, check, PR, review, fix, merge. No human gate. |
 | k-ship | Release steps, smoke test, rollback. |
-| k-autopilot | Manual: a whole project from any tracker to merged PRs. |
+| k-factory | Manual: a whole project from any tracker to merged PRs. |
 | no-comments | Fails on comments, except tool directives with a reason and `why:` comments. |
 | no-prose | Fails on Markdown outside an allowlist, and on a `CLAUDE.md` or `AGENTS.md` over budget. |
 | presets | Strict TypeScript and ESLint configs. |
@@ -59,7 +59,7 @@ All hooks are plain Node scripts in this repo. They make no network calls.
 - **Stop hook** (Claude stops with changed files): runs the `check` command from the repo's `kagent.json` in a shell. **That command comes from the repo.** Read `kagent.json` before you use kagent in a repo that you do not trust.
 - **k-init** (only when you ask): reads the messages you typed in past Claude Code and Codex chats for this repo, from the log files on your machine, to find your rules. No kagent script sends them anywhere. They become part of your Claude session, as any file that Claude reads. It also runs the lint, typecheck and test commands of the repo, commits its changes, and lands them with k-pr.
 - **k-recall** (when you ask about earlier work, or name work that Claude does not know): reads the past Claude Code and Codex chats of this repo from the same log files, and PRs, issues, CI runs and other connected sources (tracker, chat, docs, error tracking). What it reads becomes part of your Claude session.
-- **k-init, k-pr, k-ship, k-autopilot, k-maintain**: tell Claude to use your own `git`, `gh`, tracker and release commands. These can push, merge and deploy without a stop for your approval. Your Claude Code permission settings still apply.
+- **k-init, k-pr, k-ship, k-factory, k-maintain**: tell Claude to use your own `git`, `gh`, tracker and release commands. These can push, merge and deploy without a stop for your approval. Your Claude Code permission settings still apply.
 
 ## kagent.json
 

@@ -17,7 +17,7 @@ A universal agent base: ten skills and an independent code reviewer. Install it 
 | k-review | Starts the independent `k-reviewer` agent, then fixes its findings. |
 | k-pr | Branch, check, PR, review, fix, merge. |
 | k-ship | Release steps, smoke test, rollback. |
-| k-autopilot | Only when you call it: a whole project from a tracker to merged PRs. |
+| k-factory | Only when you call it: a whole project from a tracker to merged PRs. |
 
 k-recall, k-catchup and k-own-words are adapted from pstack by Lauren Tan (MIT, see `LICENSE`).
 
@@ -42,8 +42,8 @@ This plugin is only text. It has no hooks, scripts, servers or network calls of 
 - **k-recall** loads when you ask about earlier work. It reads git history, branches and uncommitted changes, and PRs, issues, CI runs and other sources that you connected (tracker, chat, docs, error tracking). It changes no files. If you asked to resume the work, Claude then continues with it.
 - **k-catchup, k-own-words** use the current conversation. k-catchup also checks the state of the PRs, CI runs and agents in it.
 - **k-ship** also writes the release steps that it used to `kagent.json`.
-- **k-pr, k-ship, k-autopilot** use your own `git`, `gh`, tracker and release commands. They can push, merge and deploy without a stop for your approval. Your Claude permission settings still apply.
-- **k-init, k-review, k-pr, k-ship, k-autopilot** run the `check` command from the repo's `kagent.json`, and k-init writes a line into `AGENTS.md` that tells later sessions to run it. That command comes from the repo. Read the file before you use kagent in a repo that you do not trust.
+- **k-pr, k-ship, k-factory** use your own `git`, `gh`, tracker and release commands. They can push, merge and deploy without a stop for your approval. Your Claude permission settings still apply.
+- **k-init, k-review, k-pr, k-ship, k-factory** run the `check` command from the repo's `kagent.json`, and k-init writes a line into `AGENTS.md` that tells later sessions to run it. That command comes from the repo. Read the file before you use kagent in a repo that you do not trust.
 
 ## Full version
 
