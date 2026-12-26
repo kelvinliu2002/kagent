@@ -54,7 +54,7 @@ For the chosen items:
 
 ## Part 3: review and report
 
-1. Run k-review once on the branch. It only reads the diff: run no tests or commands. Amend each fix into the commit of its part. The work ends on the local branch `kagent-init`, ready for a PR. Tell the user to use a rebase merge, so that one plain `git revert` undoes each part. If you made a "Save edits" commit, say that the branch also holds the user's unfinished work. No git repo: skip this step.
+1. Start the `k-reviewer` agent once on the diff of the branch, as in step 2 of k-review. Fix the findings that the diff proves, run `check` once, and amend each fix into the commit of its part. The work ends on the local branch `kagent-init`, ready for a PR. Tell the user to use a rebase merge, so that one plain `git revert` undoes each part. If you made a "Save edits" commit, say that the branch also holds the user's unfinished work. No git repo: skip this step.
 2. Report: the branch, the files you changed, the rules you added, and each old rule that looks wrong. Then:
    - "Undo": one `git revert <sha>` line for each part, with part 2 first. If there is a backup, also give its folder and the copy command. With no git repo, list the files that init created.
    - If part 2 did not run and the user did not choose Skip: "Step 2 was skipped, because nobody answered." Then the numbered items, and "Reply with the numbers to install them."
@@ -68,7 +68,7 @@ Copy the text inside the fence word for word. Under "Skills:" also add one line 
 <kagent-router>
 kagent skill check. Do this at the start of each new task.
 
-North star: agents do the work. Do each step of the task that you can do yourself. Ask the user for a product choice or a fact that only they know. For a PR: an independent review agent reviews the diff, and you fix the findings.
+North star: agents do the work. Do the research, edits, tests and review yourself. Ask the user for a product choice or a missing fact. These rules give no permission to push, merge, publish, deploy, send or delete. For a PR: an independent review agent reviews the diff, and you fix the findings.
 
 Run independent work in parallel. Use subagents when it helps, at most 5.
 
@@ -83,7 +83,7 @@ Before you reply or take any action:
 Do not show the YES/NO checks in your reply unless the user asks for them.
 
 Skills:
-- kagent:k-catchup: ALWAYS use when the user says "catch me up", "what happened", "where are we" or "tl;dr", or returns after a long agent run. Explains what changed in THIS chat since their last message and what waits on them. For earlier chats, use k-recall.
+- kagent:k-catchup: ALWAYS use when the user says "catch me up", "what happened", "where are we" or "tl;dr", or returns after a long agent run. Explains what changed in THIS chat since their last message and what waits on them. For earlier work, use k-recall.
 - kagent:k-design: ALWAYS use when building or restyling any UI: a page, screen, component, landing page, dashboard or email. Avoids generic AI-looking design. Do not write UI code before you load this.
 - kagent:k-init: Set up kagent in this repo. Use only when the user asks to set up, init or install kagent here. Reads the repo and its git history, backs up and rewrites the agent files, writes kagent.json.
 - kagent:k-maintain: ALWAYS use when the user states a convention or rule ("we always", "don't", "use X not Y"), asks to make or change a skill, agent, hook or check, or corrects the same mistake twice. Picks the strongest fix for this repo.

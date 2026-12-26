@@ -30,7 +30,7 @@ function problems(file, data) {
       return
     }
     if (/\b(npx|bunx|uvx|pipx|curl|wget)\b|\bgit clone\b|(pnpm|yarn) dlx|\b(npm|pnpm|pip|brew) (i|install|add)\b|<kagent>|\.mjs\b/.test(line)) out.push(`${at}: runs or names outside code`)
-    if (/~\/\.(claude|codex)|past chats/.test(line) && !file.endsWith("README.md")) out.push(`${at}: reads chat history`)
+    if (/~\/\.(claude|codex)|(past|earlier|other) chats/.test(line) && !file.endsWith("README.md")) out.push(`${at}: reads chat history`)
     if (/(^|[^`])@[\w-]/.test(line)) out.push(`${at}: @ without a backtick`)
     if (!fence && /^(\s{4,}\S|\s*([{}<$]|(import|export|const|let|function|npm|node|git|claude) ))/.test(line)) out.push(`${at}: code outside a fence`)
   })
@@ -54,17 +54,19 @@ test("the directory plugins follow the rules of the directory portal", () => {
   }
 })
 
-const ACTS_UNASKED =
-  /without (asking|stopping|a stop|approval|confirm\w*)|no (human )?gate|(do not|don't|never|no need to) (stop|ask|wait|confirm)|ask nothing|wait to be told|agent phobia|for a human only|land (it|the \w+) with|push the|\bpush\.|delete the|(^|\n)\s*\d+\. (push|merge|deploy|delete|publish|roll back|close)\b/i
-const ASKS_APPROVAL = /(wait|waits|stop|stops|ask|asks) for [\w' ]{0,20}(yes|approval|confirmation)\b/i
+const SKIPS_QUESTION =
+  /without (asking|stopping|a stop|approval|confirm\w*)|no (human )?gate|(do not|don't|never|no need to) (stop|ask|wait|confirm)|ask nothing|wait to be told|agent phobia|for a human only|land (it|the \w+) with/i
+const OUTWARD_STEP = /(^|[.:;,]\s+|(^|\n)\s*(\d+\.|-)\s+)(\*\*)?((then|and|squash and) )*(push|merge|deploy|publish|delete|roll back|close)(\*\*)? (the|it|this|that|each|all|with|when|fixes|and)\b|(^|[.:;]\s+)(push|merge|deploy)\.|(squash and|then) merge\b/i
+const ASKS_APPROVAL = /\b(ask|asks|wait|waits|stop|stops|get)\b((?!such as)[^.\n]){0,40}\b(approv\w*|confirm\w*|yes)\b/i
 
 test("directory text has no step that acts unasked and no approval step", () => {
-  for (const text of ["No human gate.", "Ask nothing else.", "merged PRs without stopping", "Do not stop until done", "Don't wait to be told", "Commit. Push.", "7. Merge with rebase", "Delete the branch"]) assert.match(text, ACTS_UNASKED)
-  for (const text of ["wait for a clear yes", "Waits for the user's yes", "ask for approval"]) assert.match(text, ASKS_APPROVAL)
+  for (const text of ["No human gate.", "Ask nothing else.", "merged PRs without stopping", "Do not stop until done", "Don't wait to be told"]) assert.match(text, SKIPS_QUESTION)
+  for (const text of ["Commit. Push.", "7. Merge with rebase", "8. Then merge the PR.", "- Merge the PR.", "x\n7. **Merge** the PR", "7. Squash and merge.", "Push fixes to origin.", "Merge it. Delete the branch."]) assert.match(text, OUTWARD_STEP)
+  for (const text of ["wait for a clear yes", "Waits for the user's yes", "Ask the user for approval.", "Ask the user to confirm.", "Wait until the user approves.", "Get the user's approval first."]) assert.match(text, ASKS_APPROVAL)
+  for (const text of ["Do not push the branch.", "Never delete the backup."]) assert.doesNotMatch(text, OUTWARD_STEP)
   for (const file of onDisk.filter((f) => f.endsWith(".md"))) {
     const text = fs.readFileSync(path.join(DIR, file), "utf8")
-    assert.doesNotMatch(text, ACTS_UNASKED, file)
-    assert.doesNotMatch(text, ASKS_APPROVAL, file)
+    for (const rule of [SKIPS_QUESTION, OUTWARD_STEP, ASKS_APPROVAL]) assert.doesNotMatch(text, rule, file)
   }
   assert.match(fs.readFileSync(path.join(DIR, "kagent/agents/k-reviewer.md"), "utf8"), /^tools: Read, Grep, Glob$/m)
 })

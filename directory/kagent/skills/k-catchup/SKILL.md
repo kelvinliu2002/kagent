@@ -1,11 +1,11 @@
 ---
 name: k-catchup
-description: ALWAYS use when the user says "catch me up", "what happened", "where are we" or "tl;dr", or returns after a long agent run. Explains what changed in THIS chat since their last message and what waits on them. For earlier chats, use k-recall.
+description: ALWAYS use when the user says "catch me up", "what happened", "where are we" or "tl;dr", or returns after a long agent run. Explains what changed in THIS chat since their last message and what waits on them. For earlier work, use k-recall.
 ---
 
 # Catch up
 
-Catch the user up on what changed in this chat since the last message they wrote before this one, and help them understand each change, not only where it stands. Then lay out every call waiting on them so they can make it from your reply alone. Notifications and subagent results are not their messages. Assume the user remembers their last message and nothing after it. Stay inside this chat: work from other chats is **k-recall**, and only when the user asks for it.
+Catch the user up on what changed in this chat since the last message they wrote before this one, and help them understand each change, not only where it stands. Then lay out every call waiting on them so they can make it from your reply alone. Notifications and subagent results are not their messages. Assume the user remembers their last message and nothing after it. Stay inside this chat: earlier work is **k-recall**, and only when the user asks for it.
 
 Use [k-own-words](../k-own-words/SKILL.md)'s voice, not its task: plain words, short sentences, no jargon, like one person catching up another. Say what changed for the user, not how you did it. Say "the tests pass", not "CI is green". Leave out hashes, file paths, commands, build numbers, and test counts unless the user needs one to act. Call each PR, branch, or agent by a name the user would know, not by a label you invented. If a fact needs context to make sense, give the context or leave the fact out.
 

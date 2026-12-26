@@ -13,8 +13,8 @@ The context lives in two records. The chat history holds what you and the user d
 
 Transcripts live in two places, one JSON record per line:
 
-- Claude Code: `~/.claude/projects/<slug>/*.jsonl`, where `<slug>` is the absolute repo path with each non-alphanumeric character turned into "-" (so `/Users/you/my.app` becomes `-Users-you-my-app`). Each worktree in `git worktree list` has its own slug.
-- Codex: `~/.codex/sessions/**/rollout-*.jsonl`. A file belongs to this repo when its `session_meta` record has `git.repository_url` equal to this repo's `origin`, or a `cwd` inside this repo.
+- Claude Code: `~/.claude/projects/<slug>/*.jsonl`, where `<slug>` is the absolute repo path with each non-alphanumeric character turned into "-" (so `/Users/you/my.app` becomes `-Users-you-my-app`). Each worktree has its own slug. Take the ones in `git worktree list`, plus the folders that start with `<slug>--claude-worktrees-`: the chats of a deleted worktree stay there. Do not use a plain `<slug>*`, which also matches other projects.
+- Codex: `~/.codex/sessions/**/rollout-*.jsonl` and `~/.codex/archived_sessions/*.jsonl`. A file belongs to this repo when its `session_meta` record has `git.repository_url` equal to this repo's `origin`, or a `cwd` inside this repo.
 
 1. Classify, then route. Catching the user up on this chat is **k-catchup**, not this. Turning habits or corrections into a rule is **k-maintain**. One specific prior chat to resume needs no sweep: read that chat, verify it (step 5), and continue. Recall loads working context across recent chats before you act. If the user already gave you a full state (paths, branch, the change), use it and skip the mining.
 2. Lock the scope before searching. Pin the window ("recent" is a real range, default the last 7 days), the topic if named, and the repo (default the active one. Never read another project's transcripts without being asked). State the scope back. Never quietly turn "all" into "recent N". If the window is empty, widen it and say so.

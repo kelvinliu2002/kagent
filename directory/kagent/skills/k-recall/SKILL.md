@@ -17,7 +17,7 @@ The context lives in two records. The git history holds what was done. The share
 4. Sweep the shared record whenever the topic names a feature, file, subsystem, area, or bug. This is the default, not a judgment call, and "my work on X" does not exempt it. Spawn one read-only investigator subagent per source that you can reach, at most 5 (`gh` for PRs, issues and CI, plus the connected tracker, chat, docs and error tracking), and ask each "what's the current state, what's been tried and didn't hold, and what are users still reporting". They do not post, comment or change anything. Run them in parallel with the git history. Null results are findings. Skip an unavailable source and say so. Fold what comes back into the brief. Skip this step only for pure activity recall with no named target ("what did I do this week"), where the git history, the user's own PRs and live state are the entire answer.
 5. Verify against live state. Take the PRs, branches, and tickets that the mining and the sweep surfaced and check them with `git` and `gh`, along with uncommitted work, stashes and worktrees. "Done" in a comment is a claim until you find the commit or PR. A squash merge hides a merged branch from `git branch --merged`, so check its PR too.
 6. Write the brief to the contract below. Group by thread. Stay on the named topic.
-7. If the user asked to resume or continue, start the next move right after the brief. An approval in an old comment covers what it covered then, not a new push, deploy, or deletion.
+7. If the user asked to resume or continue, start the local work of the next move (reading, edits, tests) right after the brief. An approval in an old comment covers what it covered then, not a new push, deploy, or deletion.
 
 ## Output contract
 

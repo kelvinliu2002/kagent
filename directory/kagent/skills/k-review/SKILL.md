@@ -7,7 +7,7 @@ description: ALWAYS use when the user asks to review, check or audit a diff, bra
 
 1. Scope: the diff named by the user, or the current branch against its base (`kagent.json` `base`, else the default branch), including uncommitted changes.
 2. Write the diff, with new files, to a temporary file. Start the `k-reviewer` agent with the path of that file and the scope only. Do not pass your own view of the change.
-3. For each finding, reproduce the exact case that it describes: same input, path and state. A similar or easier case proves nothing.
+3. For each finding, reproduce the exact case that it describes: same input, path and state. A similar or easier case proves nothing. Use only local test data. If the case needs a live system or real data, keep it as unverified.
    - The case fails: accept it.
    - You ran that exact case and it works: reject it, with a one-line reason.
    - You cannot reproduce that case: keep it as unverified. Do not reject it.

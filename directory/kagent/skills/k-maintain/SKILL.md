@@ -9,13 +9,13 @@ Change how agents behave so the next agent cannot make the mistake.
 
 ## 1. Fix at the highest level that works
 
-1. Architecture: one owner per piece of state, one supported way per task.
+1. Architecture: one owner per piece of state, one supported way per task. Change only the code that the rule is about.
 2. Types: make the bad state impossible to write.
 3. Lint or CI check: the error message names the fix.
 4. Test: it fails when the behavior breaks.
 5. Text: only for a judgment call that no check can catch. One row in the rule table.
 
-Prove each new check fails on a real violation. Add a row to the rule table: `| Rule | Enforced by |`.
+Make one fix for each rule. Do not fix old violations. Prove each new check fails on a real violation. Add a row to the rule table: `| Rule | Enforced by |`.
 
 ## 2. Skills
 
