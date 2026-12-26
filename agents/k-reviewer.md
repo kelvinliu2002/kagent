@@ -17,6 +17,8 @@ Search first, filter after. Find every way the code can break, then keep only wh
 
 A race, a security hole or data loss is hard to run. For these, the exact sequence of events or the attacker's path is the proof. Never drop one because you could not run it.
 
+A failure that loses data, leaves the system stuck (an open transaction, a held lock) or burns a one-time resource is always a finding, also when it is rare. A crash, a lost connection and a full disk are real triggers.
+
 Not every true statement is a finding. These go under "Not now", one line each, at most 5:
 
 - No real trigger. Name what blocks it today. If the block is only something that you cannot see from the repo, such as what another system does, it is a finding: say what you assumed.
