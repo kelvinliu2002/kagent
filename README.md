@@ -4,7 +4,7 @@ A universal agent base for Claude Code and Codex. Install it first in every repo
 
 **North star: no agent phobia.** An agent does not stop for a human when the human would only prompt an agent to do the same thing.
 
-Status: v0.1.0. Tested with Claude Code. **Codex support is untested.**
+Status: v0.1.1. Tested with Claude Code. **Codex support is untested.**
 
 ## Install (Claude Code)
 
@@ -35,6 +35,9 @@ Nobody has tested kagent in Codex yet: not the install command, the manifest or 
 | Verify hook | When Claude stops with changed files, runs the repo's `check` command from `kagent.json`. On failure, Claude keeps working. |
 | k-init | Sets up a repo: reads the repo and its past chats, writes `kagent.json`, a short `AGENTS.md` and the rule table. Moves the sections of a large agent file, word for word, to `docs/agents/`, and tells the agent when to read each one. Changes agent files only. Then asks once if it must also install the checks, presets and CI. Backs up uncommitted edits. One revert undoes each part. |
 | k-maintain | Turns a stated rule or a repeated mistake into a check. Decides kagent PR or repo change. Installs the checks and presets below on request. |
+| k-recall | Finds where you left off, from outside the current chat: past chats of the repo, PRs, issues, logs and git state. Gives a brief with the next move. |
+| k-catchup | Catches you up on the current chat: what changed since your last message, and what waits on you. |
+| k-own-words | Says your goal back in its own words, or restates its last message without jargon. Then keeps working. |
 | k-design | UI work without generic AI-looking design. |
 | k-review | Independent reviewer agent with fresh context, then fixes. Rejects a finding only after it ran the exact case. |
 | k-pr | Branch, check, PR, review, fix, merge. No human gate. |
@@ -46,6 +49,8 @@ Nobody has tested kagent in Codex yet: not the install command, the manifest or 
 | kagent-web | k-web-perf skill, k-browser-e2e agent. |
 | kagent-convex | Guidance before Convex edits, k-convex-migrations skill. |
 
+k-recall, k-catchup and k-own-words are adapted from `recall`, `ketchup`, `in-your-own-words` and `bro` in [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT, see `LICENSE`).
+
 ## What kagent runs
 
 All hooks are plain Node scripts in this repo. They make no network calls.
@@ -53,6 +58,7 @@ All hooks are plain Node scripts in this repo. They make no network calls.
 - **Router hook** (first prompt, `/clear`, compaction): looks for `kagent.json`, and reads `CLAUDE.md`, `AGENTS.md` and the name and description of the kagent, repo and personal (`~/.claude/skills`) skills. It keeps a small marker file for each session in the plugin data folder.
 - **Stop hook** (Claude stops with changed files): runs the `check` command from the repo's `kagent.json` in a shell. **That command comes from the repo.** Read `kagent.json` before you use kagent in a repo that you do not trust.
 - **k-init** (only when you ask): reads the messages you typed in past Claude Code and Codex chats for this repo, from the log files on your machine, to find your rules. No kagent script sends them anywhere. They become part of your Claude session, as any file that Claude reads. It also runs the lint, typecheck and test commands of the repo, commits its changes, and lands them with k-pr.
+- **k-recall** (when you ask about earlier work, or name work that Claude does not know): reads the past Claude Code and Codex chats of this repo from the same log files, and PRs, issues, CI runs and other connected sources (tracker, chat, docs, error tracking). What it reads becomes part of your Claude session.
 - **k-init, k-pr, k-ship, k-autopilot, k-maintain**: tell Claude to use your own `git`, `gh`, tracker and release commands. These can push, merge and deploy without a stop for your approval. Your Claude Code permission settings still apply.
 
 ## kagent.json

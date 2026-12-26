@@ -1,6 +1,6 @@
 {
   "name": "kagent",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Universal agent base: core skills and checks. Codex has no hooks: run k-init to write the router into AGENTS.md.",
   "author": { "name": "kelvinliu2002" },
   "repository": "https://github.com/kelvinliu2002/kagent",

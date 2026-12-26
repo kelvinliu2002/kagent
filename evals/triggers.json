@@ -1,6 +1,9 @@
 {
   "k-init": { "load": ["set up kagent in this repo", "install kagent here", "init kagent for this project"], "skip": ["what does this function return?"] },
   "k-maintain": { "load": ["we always use pnpm here, not npm", "don't put business logic in route handlers", "make a skill that formats our changelog"], "skip": ["rename this variable to count"] },
+  "k-recall": { "load": ["where did I leave off on the auth work?", "recall my work on receipt import", "what did we decide about the pager last week?"], "skip": ["catch me up", "add a recent activity list to the home page"] },
+  "k-catchup": { "load": ["catch me up", "what happened while I was away?", "tl;dr, where are we?"], "skip": ["where did I leave off on the auth work?", "write a changelog entry for the pager fix"] },
+  "k-own-words": { "load": ["in your own words, what do you think I want from this app?", "bro", "I don't follow, what does that mean?"], "skip": ["explain how the pager computes the page count"] },
   "k-design": { "load": ["build a landing page for this app", "restyle the settings screen", "make a dashboard for these metrics"], "skip": ["fix the off-by-one in the pager logic"] },
   "k-review": { "load": ["review this diff", "check my PR before I merge", "audit the changes on this branch"], "skip": ["write a haiku about git"] },
   "k-pr": { "load": ["open a PR for this", "ship it", "land this change"], "skip": ["explain what a pull request is"] },

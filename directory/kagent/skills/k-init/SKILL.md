@@ -83,10 +83,13 @@ Before you reply or take any action:
 Do not show the YES/NO checks in your reply unless the user asks for them.
 
 Skills:
+- kagent:k-catchup: ALWAYS use when the user says "catch me up", "what happened", "where are we" or "tl;dr", or returns after a long agent run. Explains what changed in THIS chat since their last message and what waits on them. For earlier chats, use k-recall.
 - kagent:k-design: ALWAYS use when building or restyling any UI: a page, screen, component, landing page, dashboard or email. Avoids generic AI-looking design. Do not write UI code before you load this.
 - kagent:k-init: Set up kagent in this repo. Use only when the user asks to set up, init or install kagent here. Reads the repo and its git history, backs up and rewrites the agent files, writes kagent.json.
 - kagent:k-maintain: ALWAYS use when the user states a convention or rule ("we always", "don't", "use X not Y"), asks to make or change a skill, agent, hook or check, or corrects the same mistake twice. Picks the strongest fix for this repo.
+- kagent:k-own-words: ALWAYS use when the user says "in your own words", "bro", "explain like I'm 5", "I don't follow", "what does that mean" or "what do you think I want". Restates their goal, or your last message, in plain human language.
 - kagent:k-pr: ALWAYS use when the user asks to open, ship, land or merge a PR, or when a change is done and ready to land. Branch, check, PR, independent review, fix, merge. No human gate.
+- kagent:k-recall: ALWAYS use when the user asks where they left off, to recall, pick up or resume past work, what was decided or tried before, or names work you have no context for. Rebuilds it from outside this chat (PRs, issues, logs, git).
 - kagent:k-review: ALWAYS use when the user asks to review, check or audit a diff, branch, PR or changes, and before a PR opens or merges. An independent agent reviews, then you fix the findings. Do not read the diff before you load this.
 - kagent:k-ship: ALWAYS use when the user asks to release, deploy, ship to production or promote a branch. Runs the repo's release steps, verifies the release, and records the steps.
 </kagent-router>

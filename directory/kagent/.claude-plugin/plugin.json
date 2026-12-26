@@ -1,6 +1,6 @@
 {
   "name": "kagent",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Universal agent base: skills for design, review, PRs, releases and project rules, and a setup skill that makes them trigger without a /command.",
   "author": {
     "name": "kelvinliu2002"
