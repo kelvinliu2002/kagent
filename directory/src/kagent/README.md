@@ -1,8 +1,8 @@
 # kagent
 
-A universal agent base: ten skills and an independent code reviewer. Install it in any repo. Project rules go on top.
+A universal agent base: nine skills and an independent code reviewer. Install it in any repo. Project rules go on top.
 
-**North star: no agent phobia.** An agent does not stop for a human when the human would only prompt an agent to do the same thing.
+**North star: agents do the work.** You get a reviewed PR or a prepared release, and you decide what happens with it.
 
 ## What is in it
 
@@ -15,9 +15,8 @@ A universal agent base: ten skills and an independent code reviewer. Install it 
 | k-own-words | Says your goal back in its own words, or restates its last message without jargon. Then keeps working. |
 | k-design | UI work without generic AI-looking design. |
 | k-review | Starts the independent `k-reviewer` agent, then fixes its findings. |
-| k-pr | Branch, check, PR, review, fix, merge. |
-| k-ship | Release steps, smoke test, rollback. |
-| k-factory | Only when you call it: a whole project from a tracker to merged PRs. |
+| k-pr | Branch, check, review, fix, then a PR that is ready to merge. |
+| k-ship | Checks that a release is ready. Lists the release commands, the rollback command and the smoke test. |
 
 k-recall, k-catchup and k-own-words are adapted from pstack by Lauren Tan (MIT, see `LICENSE`).
 
@@ -37,20 +36,17 @@ Run "set up kagent" first. It writes the skill list into `AGENTS.md`, so that th
 
 This plugin is only text. It has no hooks, scripts, servers or network calls of its own, and it does not read your chat history. The skills tell Claude to do these things:
 
-- **k-init** changes the agent files of the repo (`AGENTS.md`, `CLAUDE.md`, `docs/agents/`, `kagent.json`), so later sessions in that repo follow the rules in them. It runs only when you ask. It also reads git history and PR comments, runs the lint, typecheck and test commands of the repo, and commits its changes. Then it asks if it must also make the lint and TypeScript config stricter, add a CI job, and add checks for your rules. It does those only if you choose them. At the end it lands the changes with k-pr, except when there is no git repo or you had uncommitted edits in those files.
+- **k-init** changes the agent files of the repo (`AGENTS.md`, `CLAUDE.md`, `.claude/`, `.agents/`, `docs/agents/`, `kagent.json`), so later sessions in that repo follow the rules in them. It runs only when you ask. It also reads git history and PR comments, runs the lint, typecheck and test commands of the repo, and commits its changes. If you have uncommitted edits in those files, it copies the files to `.kagent-backup/` and commits your edits first, as a separate commit. Then it asks if it must also make the lint and TypeScript config stricter, add a CI job, and add checks for your rules. It does those only if you choose them. The result stays on a local branch, `kagent-init`.
 - **k-maintain** loads when you state a rule. It changes the types, lint config, CI, tests, rule table or `.claude/skills/` of the repo, so that later sessions follow the rule.
-- **k-recall** loads when you ask about earlier work. It reads git history, branches and uncommitted changes, and PRs, issues, CI runs and other sources that you connected (tracker, chat, docs, error tracking). It changes no files. If you asked to resume the work, Claude then continues with it.
+- **k-recall** loads when you ask about earlier work. It reads git history, branches and uncommitted changes, and PRs, issues, CI runs and other sources that you connected (tracker, chat, docs, error tracking). It starts at most 5 subagents that only read. It changes no files. If you asked to resume the work, Claude then continues with it.
 - **k-catchup, k-own-words** use the current conversation. k-catchup also checks the state of the PRs, CI runs and agents in it.
-- **k-ship** also writes the release steps that it used to `kagent.json`.
-- **k-pr, k-ship, k-factory** use your own `git`, `gh`, tracker and release commands. They can push, merge and deploy without a stop for your approval. Your Claude permission settings still apply.
-- **k-init, k-review, k-pr, k-ship, k-factory** run the `check` command from the repo's `kagent.json`, and k-init writes a line into `AGENTS.md` that tells later sessions to run it. That command comes from the repo. Read the file before you use kagent in a repo that you do not trust.
+- **k-ship** also writes the release steps that it found to `kagent.json`.
+- **k-pr, k-ship** use your own `git` and `gh`. When you ask for a PR, k-pr commits, sends the branch to your remote and opens the PR. The skills have no merge, deploy or delete step. Your Claude permission settings apply to each command.
+- **k-review** starts the `k-reviewer` agent, which has only read tools, at most 3 times.
+- **k-init, k-review, k-pr, k-ship** run the `check` command from the repo's `kagent.json`, and k-init writes a line into `AGENTS.md` that tells later sessions to run it. That command comes from the repo. Read the file before you use kagent in a repo that you do not trust.
 
-## Full version
+## Source
 
-The full version on GitHub has more parts, which are code: a hook that loads the skill list on the first prompt, a hook that runs `check` when Claude stops, the no-comments and no-prose checks, ready-made strict presets, and a setup and a k-recall that also read your past chats for the repo. Install one version, not both:
-
-```text
-/plugin install kagent --marketplace kelvinliu2002/kagent
-```
+The repo also has a full version with hooks and scripts. It is a different plugin that does more by itself. Read its README before you install it.
 
 Source and issues: https://github.com/kelvinliu2002/kagent

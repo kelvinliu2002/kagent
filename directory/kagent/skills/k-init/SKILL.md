@@ -5,7 +5,7 @@ description: Set up kagent in this repo. Use only when the user asks to set up, 
 
 # k-init
 
-Part 1 always runs. Part 2 runs only if the user chooses it. Ask nothing else. Each part takes a few minutes. Never edit existing source or tests, and never fix old violations.
+Part 1 always runs. Part 2 runs only if the user chooses it. All work stays on a local branch. Each part takes a few minutes. Never edit existing source or tests, and never fix old violations.
 
 ## Part 1: agent files
 
@@ -21,7 +21,7 @@ Change only `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.agents/`, `docs/agents/` and
 4. Write `kagent.json` at the repo root: `{ "version": 1, "check": "<the repo's own commands, joined with &&>", "base": "<default branch>" }`.
    k-review, k-pr and k-ship run `check`. Use the lint, typecheck and test commands that the repo already has. Use the form that runs only affected tests when the test tool has one (vitest: `vitest run --changed <base>`, jest: `jest --changedSince=<base>`), through the repo's package manager. Run it once. Do not run the full test suite when there is such a form. Time each part, with a limit of 2 minutes for all of them together. Leave out a part that does not fit, and name it in the report. If a part fails on the current code, remove that part and name it in the report. No commands: leave `check` out.
 5. Pick at most 5 new rules from step 2: the ones that people repeated most.
-6. Write `AGENTS.md` with only: the commands, the rule table (`| Rule | Enforced by |`, with `judgment` when no check exists), one line "Run the `check` command in `kagent.json` before you say that a change is done." if `kagent.json` has a `check`, and the router block from the end of this file between `<!-- kagent -->` lines. Keep each rule and fact from the old agent files, in short form, unless it is wrong or repeated. Make `CLAUDE.md` one line: `@AGENTS.md`.
+6. Write `AGENTS.md` with only: the commands, the rule table (`| Rule | Enforced by |`, with `judgment` when no check exists), one line "Run the `check` command in `kagent.json` before you say that a change is done." if `kagent.json` has a `check`, and the router block from the end of this file between `<!-- kagent -->` lines. Keep each rule and fact from the old agent files, in short form. Write a repeated rule once. If a rule looks wrong, keep it and name it in the report. Make `CLAUDE.md` one line: `@AGENTS.md`.
    If the old agent files are larger than 8000 bytes together, do not shorten their text. Move it:
    - Copy the old files to a temporary folder. If the long text is in `CLAUDE.md`, move that text to `AGENTS.md` first.
    - Keep in `AGENTS.md` only what every task needs: what the project is, at most 8 daily commands, the rule table, and blocks that a tool writes between comment lines. Aim for less than 4000 bytes without the kagent block.
@@ -52,10 +52,10 @@ For the chosen items:
 - Run `check` once. If it fails, change the config, not the source. If an item still fails after one fix, remove it and name it in the report.
 - Commit all changes of part 2 as one separate commit ("Add strict checks"), staged by name.
 
-## Part 3: land and report
+## Part 3: review and report
 
-1. Land the branch with k-pr, with these limits. Use one review pass that only reads the diff: the reviewer runs no tests or commands. Amend each fix into the commit of its part. Merge with rebase, not squash or a merge commit, so that one plain `git revert` undoes each part. If you made a "Save edits" commit, or there is no git repo, do not land. Say so: those edits are the user's unfinished work.
-2. Report: the files you changed, the rules you added, and each old rule you removed. Then:
+1. Run k-review once on the branch. It only reads the diff: run no tests or commands. Amend each fix into the commit of its part. The work ends on the local branch `kagent-init`, ready for a PR. Tell the user to use a rebase merge, so that one plain `git revert` undoes each part. If you made a "Save edits" commit, say that the branch also holds the user's unfinished work. No git repo: skip this step.
+2. Report: the branch, the files you changed, the rules you added, and each old rule that looks wrong. Then:
    - "Undo": one `git revert <sha>` line for each part, with part 2 first. If there is a backup, also give its folder and the copy command. With no git repo, list the files that init created.
    - If part 2 did not run and the user did not choose Skip: "Step 2 was skipped, because nobody answered." Then the numbered items, and "Reply with the numbers to install them."
    - At most 3 other large improvements, one line each.
@@ -68,9 +68,9 @@ Copy the text inside the fence word for word. Under "Skills:" also add one line 
 <kagent-router>
 kagent skill check. Do this at the start of each new task.
 
-North star: no agent phobia. Do not stop to ask a human when the human would only prompt an agent to do the same thing. Ask only for a product choice or a fact that only the human knows. For a PR: an independent review agent reviews it, you fix the findings, then you merge.
+North star: agents do the work. Do each step of the task that you can do yourself. Ask the user for a product choice or a fact that only they know. For a PR: an independent review agent reviews the diff, and you fix the findings.
 
-Run independent work in parallel. Use subagents when it helps.
+Run independent work in parallel. Use subagents when it helps, at most 5.
 
 Before you reply or take any action:
 
@@ -88,9 +88,9 @@ Skills:
 - kagent:k-init: Set up kagent in this repo. Use only when the user asks to set up, init or install kagent here. Reads the repo and its git history, backs up and rewrites the agent files, writes kagent.json.
 - kagent:k-maintain: ALWAYS use when the user states a convention or rule ("we always", "don't", "use X not Y"), asks to make or change a skill, agent, hook or check, or corrects the same mistake twice. Picks the strongest fix for this repo.
 - kagent:k-own-words: ALWAYS use when the user says "in your own words", "bro", "explain like I'm 5", "I don't follow", "what does that mean" or "what do you think I want". Restates their goal, or your last message, in plain human language.
-- kagent:k-pr: ALWAYS use when the user asks to open, ship, land or merge a PR, or when a change is done and ready to land. Branch, check, PR, independent review, fix, merge. No human gate.
-- kagent:k-recall: ALWAYS use when the user asks where they left off, to recall, pick up or resume past work, what was decided or tried before, or names work you have no context for. Rebuilds it from outside this chat (PRs, issues, logs, git).
+- kagent:k-pr: ALWAYS use when the user asks to open, ship, land or merge a PR. Branch, check, commit, independent review, fix, then a PR that is ready to merge.
+- kagent:k-recall: ALWAYS use when the user asks where they left off, to recall, pick up or resume past work, what was decided or tried before, or names work you have no context for. Rebuilds it from outside this chat (PRs, issues, connected tools, git).
 - kagent:k-review: ALWAYS use when the user asks to review, check or audit a diff, branch, PR or changes, and before a PR opens or merges. An independent agent reviews, then you fix the findings. Do not read the diff before you load this.
-- kagent:k-ship: ALWAYS use when the user asks to release, deploy, ship to production or promote a branch. Runs the repo's release steps, verifies the release, and records the steps.
+- kagent:k-ship: ALWAYS use when the user asks to release, deploy, ship to production or promote a branch. Checks that the release is ready, lists the exact release commands, and tells how to verify it.
 </kagent-router>
 ```

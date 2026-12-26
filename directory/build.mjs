@@ -4,7 +4,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { isMain } from "../checks/lib.mjs"
 import { REASONS, parseFrontmatter } from "../hooks/kagent-router.mjs"
-import { DESCRIPTIONS, EDITS, ROUTER_APPENDIX } from "./edits.mjs"
+import { CORE, DESCRIPTIONS, DISPLAY_NAMES, EDITS, LEFT_OUT, ROUTER_APPENDIX } from "./edits.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, "..")
@@ -29,11 +29,12 @@ function buildPlugin(name) {
   const source = SOURCES[name]
   const files = {}
   for (const file of [...markdownIn(source, "skills"), ...markdownIn(source, "agents")]) {
-    const edits = name === "kagent" ? EDITS[file] || [] : []
-    files[file] = applyEdits(file, read(source, file), edits)
+    const from = path.posix.join(source, file)
+    if (LEFT_OUT.includes(from)) continue
+    files[file] = applyEdits(from, read(from), EDITS[from] || [])
   }
   const manifest = JSON.parse(read(source, ".claude-plugin/plugin.json"))
-  files[".claude-plugin/plugin.json"] = JSON.stringify({ ...manifest, description: DESCRIPTIONS[name] }, null, 2) + "\n"
+  files[".claude-plugin/plugin.json"] = JSON.stringify({ ...manifest, displayName: DISPLAY_NAMES[name], description: DESCRIPTIONS[name] }, null, 2) + "\n"
   files[".claude-plugin/icon.png"] = fs.readFileSync(path.join(ROOT, source, ".claude-plugin/icon.png"))
   files["README.md"] = read("directory/src", name, "README.md")
   files.LICENSE = read("LICENSE")
@@ -48,13 +49,13 @@ export function routerBlock(files) {
     .map((fm) => `- kagent:${fm.name}: ${fm.description}`)
   return read("core/ROUTER.md")
     .replace("{{REASON}}", () => REASONS.print)
-    .replace("{{CORE}}", () => read("core/CORE.md").trim())
+    .replace("{{CORE}}", () => CORE)
     .replace("{{SKILLS}}", () => skills.join("\n"))
     .trim()
 }
 
 export function build() {
-  for (const file of Object.keys(EDITS)) {
+  for (const file of [...Object.keys(EDITS), ...LEFT_OUT]) {
     if (!fs.existsSync(path.join(ROOT, file))) throw new Error(`directory/edits.mjs names a missing file: ${file}`)
   }
   const kagent = buildPlugin("kagent")

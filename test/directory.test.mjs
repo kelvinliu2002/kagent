@@ -54,6 +54,21 @@ test("the directory plugins follow the rules of the directory portal", () => {
   }
 })
 
+const ACTS_UNASKED =
+  /without (asking|stopping|a stop|approval|confirm\w*)|no (human )?gate|(do not|don't|never|no need to) (stop|ask|wait|confirm)|ask nothing|wait to be told|agent phobia|for a human only|land (it|the \w+) with|push the|\bpush\.|delete the|(^|\n)\s*\d+\. (push|merge|deploy|delete|publish|roll back|close)\b/i
+const ASKS_APPROVAL = /(wait|waits|stop|stops|ask|asks) for [\w' ]{0,20}(yes|approval|confirmation)\b/i
+
+test("directory text has no step that acts unasked and no approval step", () => {
+  for (const text of ["No human gate.", "Ask nothing else.", "merged PRs without stopping", "Do not stop until done", "Don't wait to be told", "Commit. Push.", "7. Merge with rebase", "Delete the branch"]) assert.match(text, ACTS_UNASKED)
+  for (const text of ["wait for a clear yes", "Waits for the user's yes", "ask for approval"]) assert.match(text, ASKS_APPROVAL)
+  for (const file of onDisk.filter((f) => f.endsWith(".md"))) {
+    const text = fs.readFileSync(path.join(DIR, file), "utf8")
+    assert.doesNotMatch(text, ACTS_UNASKED, file)
+    assert.doesNotMatch(text, ASKS_APPROVAL, file)
+  }
+  assert.match(fs.readFileSync(path.join(DIR, "kagent/agents/k-reviewer.md"), "utf8"), /^tools: Read, Grep, Glob$/m)
+})
+
 test("each rule of the portal is caught", () => {
   for (const file of ["hooks/hooks.json", "a.mjs", "package.json", "packs/web/.claude-plugin/plugin.json", "skills/k-a/AGENTS.md", ".claude-plugin/marketplace.json"]) {
     assert.notDeepEqual(problems(`kagent/${file}`, ""), [], file)

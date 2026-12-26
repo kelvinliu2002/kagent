@@ -9,7 +9,7 @@ Change how agents behave so the next agent cannot make the mistake.
 
 ## 1. Fix at the highest level that works
 
-1. Architecture: one owner per piece of state, one supported way per task, delete the old way.
+1. Architecture: one owner per piece of state, one supported way per task.
 2. Types: make the bad state impossible to write.
 3. Lint or CI check: the error message names the fix.
 4. Test: it fails when the behavior breaks.
