@@ -46,12 +46,12 @@ export const EDITS = {
   "skills/k-review/SKILL.md": [
     ["2. Start the `k-reviewer` agent with the scope only.", "2. Write the diff, with new files, to a temporary file. Start the `k-reviewer` agent with the path of that file and the scope only."],
     ["run the reviewer again on the new diff. Stop when it returns no accepted findings.", "run the reviewer again on the new diff, at most 3 times in all. Then report what is still open."],
-    ["A similar or easier case proves nothing.", "A similar or easier case proves nothing. Use only local test data. If the case needs a live system or real data, keep it as unverified."],
+    ["A similar or easier case proves nothing.", "A similar or easier case proves nothing. Use only local test data."],
   ],
   "agents/k-reviewer.md": [
     ["tools: Read, Grep, Glob, Bash", "tools: Read, Grep, Glob"],
     ["Review only the diff in your brief. Do not edit files or switch branches: another agent uses the same folder. Do not search outside the repo.", "Review only the diff file in your brief. Do not search outside the repo for anything else."],
-    ["proof (a command you ran and its output, a failing input, or the exact code path)", "proof (a failing input, or the exact code path)"],
+    ["A command you ran and its output, a failing input, or the exact code path.", "A failing input, or the exact code path."],
   ],
   "skills/k-catchup/SKILL.md": [
     ["For earlier chats, use k-recall.", "For earlier work, use k-recall."],
