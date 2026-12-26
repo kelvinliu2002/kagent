@@ -10,7 +10,7 @@ description: ALWAYS use when the user asks to review, check or audit a diff, bra
 3. For each finding, reproduce the exact case that it describes: same input, path and state. A similar or easier case proves nothing.
    - The case fails: accept it.
    - You ran that exact case and it works: reject it, with a one-line reason.
-   - You cannot run that case (a race, an attack, lost data): walk its trigger through the code, caller by caller. Each step holds: accept it. A step does not hold: move it to "not reachable now", and name the step. You cannot tell: keep it as unverified. Do not reject it.
-4. Fix all accepted findings. Do not fix what is unverified or "not reachable now": code for a case that cannot happen is one more thing to maintain. Run the repo's check command.
-5. If the fixes changed more than a few lines, run the reviewer again on the new diff. Stop when it returns no accepted findings. "Not reachable now" does not start a new round.
-6. Report: accepted and fixed, rejected with the exact case you ran, unverified with what you could not reproduce, and "not reachable now" in one line each.
+   - You cannot run that case (a race, an attack, lost data): walk its trigger through the code, caller by caller. Each step holds: accept it. A step does not hold: move it to "not now", and name the step. You cannot tell: keep it as unverified. Do not reject it.
+4. Fix all accepted findings. Do not fix what is unverified or "not now": code for a case that does not happen is one more thing to maintain. Run the repo's check command.
+5. If the fixes changed more than a few lines, run the reviewer again on the new diff. Stop when it returns no accepted findings. "Not now" does not start a new round.
+6. Report: accepted and fixed, rejected with the exact case you ran, unverified with what you could not reproduce, and "not now" in one line each.
