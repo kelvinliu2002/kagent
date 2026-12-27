@@ -1,6 +1,6 @@
 # kagent
 
-A universal agent base: nine skills and an independent code reviewer. Install it in any repo. Project rules go on top.
+A universal agent base: ten skills and an independent code reviewer. Install it in any repo. Project rules go on top.
 
 **North star: agents do the work.** You get a reviewed PR or a prepared release, and you decide what happens with it.
 
@@ -14,6 +14,7 @@ A universal agent base: nine skills and an independent code reviewer. Install it
 | k-catchup | Catches you up on the current chat: what changed since your last message, and what waits on you. |
 | k-own-words | Says your goal back in its own words, or restates its last message without jargon. Then keeps working. |
 | k-design | UI work without generic AI-looking design. |
+| k-proof | Before and after screenshots, a short video or real command output, so that you can check the work without running it. |
 | k-review | Starts the independent `k-reviewer` agent, then fixes its findings. |
 | k-pr | Branch, check, review, fix, then a PR that is ready to merge. |
 | k-ship | Checks that a release is ready. Lists the release commands, the rollback command and the smoke test. |
@@ -40,6 +41,7 @@ This plugin is only text. It has no hooks, scripts, servers or network calls of 
 - **k-maintain** loads when you state a rule. It changes the code that the rule is about, types, lint config, CI, tests, rule table or `.claude/skills/` of the repo, so that later sessions follow the rule.
 - **k-recall** loads when you ask about earlier work. It reads git history, branches and uncommitted changes, and PRs, issues, CI runs and other sources that you connected (tracker, chat, docs, error tracking). It starts at most 5 subagents that only read. The recall itself changes no files. If you asked to resume the work, Claude then continues with the local work.
 - **k-catchup, k-own-words** use the current conversation. k-catchup also checks the state of the PRs, CI runs and agents in it.
+- **k-proof** starts the app of the repo and captures only that app, with test data. It shows the captures in the chat. If you asked for a PR, it also uploads them to that PR with your own `gh`. Everyone can open a file that is attached to a public PR.
 - **k-ship** also writes the release steps that it found to `kagent.json`.
 - **k-pr, k-ship** use your own `git` and `gh`. k-ship only reads with them. When you ask for a PR, k-pr commits, sends the branch to your remote and opens the PR. It sends its later CI fixes to the same PR, at most 3 times. The skills have no merge, deploy or delete step. Your Claude permission settings apply to each command.
 - **k-review** starts the `k-reviewer` agent, which has only read tools, at most 3 times.
