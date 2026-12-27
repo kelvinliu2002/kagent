@@ -30,7 +30,7 @@ export const EDITS = {
     ],
   ],
   "skills/k-proof/SKILL.md": [
-    ["   - PR: add them", "   - PR that the user asked for: add them"],
+    ["   - PR, if there is one: add them", "   - PR that the user asked for: add them"],
   ],
   "skills/k-ship/SKILL.md": [
     ["Runs the repo's release steps, verifies the release, and records the steps.", "Checks that the release is ready, lists the exact release commands, and tells how to verify it."],
