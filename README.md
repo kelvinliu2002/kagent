@@ -4,7 +4,7 @@ A universal agent base for Claude Code and Codex. Install it first in every repo
 
 **North star: no agent phobia.** An agent does not stop for a human when the human would only prompt an agent to do the same thing.
 
-Status: v0.1.1. Tested with Claude Code. **Codex support is untested.**
+Status: v0.1.2. Tested with Claude Code. **Codex support is untested.**
 
 ## Install (Claude Code)
 
@@ -60,7 +60,7 @@ All hooks are plain Node scripts in this repo. They make no network calls.
 - **Stop hook** (Claude stops with changed files): runs the `check` command from the repo's `kagent.json` in a shell. **That command comes from the repo.** Read `kagent.json` before you use kagent in a repo that you do not trust.
 - **k-init** (only when you ask): reads the messages you typed in past Claude Code and Codex chats for this repo, from the log files on your machine, to find your rules. No kagent script sends them anywhere. They become part of your Claude session, as any file that Claude reads. It also runs the lint, typecheck and test commands of the repo, commits its changes, and lands them with k-pr.
 - **k-recall** (when you ask about earlier work, or name work that Claude does not know): reads the past Claude Code and Codex chats of this repo from the same log files, and PRs, issues, CI runs and other connected sources (tracker, chat, docs, error tracking). What it reads becomes part of your Claude session.
-- **k-proof** (when Claude fixes, builds or changes something that runs): starts and captures the app of the repo, and uploads the captures to the PR with `gh`. Files on a public PR are public.
+- **k-proof** (when Claude fixes, builds or changes something that runs): captures the app of the repo or records command output. If there is a PR, it uploads the captures with `gh`. Files on a public PR are public.
 - **k-init, k-pr, k-ship, k-factory, k-maintain**: tell Claude to use your own `git`, `gh`, tracker and release commands. These can push, merge and deploy without a stop for your approval. Your Claude Code permission settings still apply.
 
 ## kagent.json

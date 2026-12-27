@@ -25,12 +25,12 @@ export const EDITS = {
       "3. Commit in small, ordered commits. Commit only the files of this change, staged by name. Name other uncommitted files in the report.\n4. Run k-review on the committed changes only. Commit the fixes, staged by name.\n5. Open the PR that the user asked for: send this branch to its remote, never with force, and use the open PR of this branch or make one. Title:",
     ],
     [
-      "5. Run k-review on the PR. Push the fixes.\n6. Wait for CI. Fix failures at the root cause. Never skip or disable a test.\n7. Merge with the repo's usual merge method. Delete the branch.\n8. Stop for a human only for a product choice or a fact only they know. Name it in one line.\n9. Report: the PR link, the captures, the review result, and the merge.",
-      "6. Wait for the CI run of the latest commit. If CI fails, find the root cause, fix it, and update the PR with the fix, in at most 3 rounds. Never skip or disable a test.\n7. The skill ends here. Call the PR ready only if CI is green, else call it blocked and say why. Report: the PR link, the captures, the review result, the CI state, and what is still open.",
+      "5. Run k-review on the PR. Push the fixes.\n6. Wait for CI. Fix failures at the root cause. Never skip or disable a test.\n7. Merge with the repo's usual merge method. Delete the branch.\n8. Stop for a human only for a product choice or a fact only they know. Name it in one line.\n9. Report: the PR link, the captures if there are any, the review result, and the merge.",
+      "6. Wait for the CI run of the latest commit. If CI fails, find the root cause, fix it, and update the PR with the fix, in at most 3 rounds. Never skip or disable a test.\n7. The skill ends here. Call the PR ready only if CI is green, else call it blocked and say why. Report: the PR link, the captures if there are any, the review result, the CI state, and what is still open.",
     ],
   ],
   "skills/k-proof/SKILL.md": [
-    ["   - PR: put", "   - PR that the user asked for: put"],
+    ["   - PR: add them", "   - PR that the user asked for: add them"],
   ],
   "skills/k-ship/SKILL.md": [
     ["Runs the repo's release steps, verifies the release, and records the steps.", "Checks that the release is ready, lists the exact release commands, and tells how to verify it."],
