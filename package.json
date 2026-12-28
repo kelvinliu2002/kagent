@@ -1,12 +1,13 @@
 {
   "name": "kagent",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "type": "module",
   "license": "MIT",
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "check": "npm test && node checks/no-comments.mjs && node checks/no-prose.mjs",
+    "bump": "node scripts/bump.mjs",
     "build:directory": "node directory/build.mjs",
     "eval:triggers": "node evals/run-triggers.mjs"
   }

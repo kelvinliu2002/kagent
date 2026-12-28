@@ -4,7 +4,7 @@ A universal agent base for Claude Code and Codex. Install it first in every repo
 
 **North star: no agent phobia.** An agent does not stop for a human when the human would only prompt an agent to do the same thing.
 
-Status: v0.1.2. Tested with Claude Code. **Codex support is untested.**
+Status: v0.1.3. Tested with Claude Code. **Codex support is untested.**
 
 ## Install (Claude Code)
 
@@ -13,6 +13,17 @@ claude plugin marketplace add kelvinliu2002/kagent
 claude plugin install kagent@kagent
 claude plugin install kagent-web@kagent      # optional
 claude plugin install kagent-convex@kagent   # optional
+```
+
+Automatic updates: merge this into `~/.claude/settings.json`. The desktop app turns automatic updates off, so it also needs the `env` line.
+
+```json
+{
+  "env": { "FORCE_AUTOUPDATE_PLUGINS": "1" },
+  "extraKnownMarketplaces": {
+    "kagent": { "source": { "source": "github", "repo": "kelvinliu2002/kagent" }, "autoUpdate": true }
+  }
+}
 ```
 
 Try a local copy for one session: `claude --plugin-dir <path to your clone>`.
@@ -25,13 +36,13 @@ Then, in a repo, say "set up kagent". The hooks of the core plugin do nothing un
 codex plugin marketplace add kelvinliu2002/kagent
 ```
 
-Nobody has tested kagent in Codex yet: not the install command, the manifest or the marketplace format. The Codex plugin has no hooks, so k-init writes the router text into `AGENTS.md`.
+Nobody has tested kagent in Codex yet: not the install command, the manifest or the marketplace format. The Codex plugin has no hooks, so k-init writes the router text into `AGENTS.md` if the repo is used with Codex. That copy does not update by itself. After an update, replace it with the output of `node <path to kagent>/hooks/kagent-router.mjs --print <repo>`.
 
 ## What is in it
 
 | Part | What it does |
 | --- | --- |
-| Router hook | After k-init, on the first prompt of a session (and after `/clear` or compaction), loads `core/CORE.md` and the skill list, so skills trigger without a command. Adds nothing when `CLAUDE.md` already loads the router text. |
+| Router hook | After k-init, on the first prompt of a session (and after `/clear` or compaction), loads `core/CORE.md` and the skill list, so skills trigger without a command. Adds nothing when `CLAUDE.md` already loads this text from the same kagent version. |
 | Verify hook | When Claude stops with changed files, runs the repo's `check` command from `kagent.json`. On failure, Claude keeps working. |
 | k-init | Sets up a repo: reads the repo and its past chats, writes `kagent.json`, a short `AGENTS.md` and the rule table. Moves the sections of a large agent file, word for word, to `docs/agents/`, and tells the agent when to read each one. Changes agent files only. Then asks once if it must also install the checks, presets and CI. Backs up uncommitted edits. One revert undoes each part. |
 | k-maintain | Turns a stated rule or a repeated mistake into a check. Decides kagent PR or repo change. Installs the checks and presets below on request. |
@@ -82,6 +93,9 @@ All hooks are plain Node scripts in this repo. They make no network calls.
 npm run check            # tests, no-comments, no-prose
 npm run eval:triggers    # live trigger test, needs the claude CLI
 npm run build:directory  # writes directory/kagent and directory/kagent-web
+npm run bump 1.2.3       # sets the version in all manifests, then builds directory/
 ```
+
+Bump the version in every change: Claude Code does not update a plugin whose version is the same.
 
 `directory/` holds the text-only versions for the Claude plugin directory. They have no hooks and no scripts. `directory/build.mjs` generates them from the main files. Do not edit them by hand.

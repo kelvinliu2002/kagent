@@ -123,7 +123,7 @@ export const EDITS = {
     ["(vitest: `npx vitest run --changed <base>`, jest: `npx jest --changedSince=<base>`)", "(vitest: `vitest run --changed <base>`, jest: `jest --changedSince=<base>`), through the repo's package manager"],
     ["from the past chats: the ones the user repeated most.", "from step 2: the ones that people repeated most."],
     [
-      "and the output of `node <kagent>/hooks/kagent-router.mjs --print <repo>` between `<!-- kagent -->` lines for agents without hooks.",
+      "and, only if the repo is also used with agents without hooks (it has `.codex/` or `.agents/`, or past Codex chats), the output of `node <kagent>/hooks/kagent-router.mjs --print <repo>` between `<!-- kagent -->` lines. If not, remove an old kagent block: in Claude Code the hook supplies this text and keeps it current.",
       "one line \"Run the `check` command in `kagent.json` before you say that a change is done.\" if `kagent.json` has a `check`, and the router block from the end of this file between `<!-- kagent -->` lines.",
     ],
     [

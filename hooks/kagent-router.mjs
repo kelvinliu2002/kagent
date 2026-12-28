@@ -20,6 +20,8 @@ export const REASONS = {
   print: "kagent skill check. Do this at the start of each new task.",
 }
 
+const OLD_BLOCK = "\n\nThe kagent-router block in CLAUDE.md or AGENTS.md is from another version. Ignore that block and follow this one."
+
 export function parseFrontmatter(text) {
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)
   if (!m) return null
@@ -107,6 +109,11 @@ function displayPath(file, root) {
   return file.startsWith(home + path.sep) ? "~" + file.slice(home.length) : file
 }
 
+function printedTag() {
+  const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, ".claude-plugin", "plugin.json"), "utf8"))
+  return `<kagent-router version="${version}">`
+}
+
 export function buildContext(reason, root) {
   const template = fs.readFileSync(path.join(ROOT, "core", "ROUTER.md"), "utf8")
   const core = fs.readFileSync(path.join(ROOT, "core", "CORE.md"), "utf8").trim()
@@ -120,6 +127,7 @@ export function buildContext(reason, root) {
       })
       .join("\n") || "- (none in this repo)"
   return template
+    .replace("<kagent-router>", (tag) => (reason === "print" ? printedTag() : tag))
     .replace("{{REASON}}", () => REASONS[reason])
     .replace("{{CORE}}", () => core)
     .replace("{{SKILLS}}", () => list)
@@ -140,7 +148,7 @@ function pruneOldMarkers() {
   } catch {}
 }
 
-export function routerInClaudeMd(root) {
+function loadedAgentFiles(root) {
   const read = (file) => {
     try {
       return fs.readFileSync(path.join(root, file), "utf8")
@@ -149,13 +157,16 @@ export function routerInClaudeMd(root) {
     }
   }
   const claude = read("CLAUDE.md")
-  return (/^@(\.\/)?AGENTS\.md\s*$/m.test(claude) ? claude + read("AGENTS.md") : claude).includes("<kagent-router>")
+  return /^@(\.\/)?AGENTS\.md\s*$/m.test(claude) ? claude + read("AGENTS.md") : claude
 }
 
 export function handle(input) {
   const event = input.hook_event_name
   const root = findInitRoot(input.cwd || process.cwd())
-  if (!root || routerInClaudeMd(root)) return null
+  if (!root) return null
+  const loaded = loadedAgentFiles(root)
+  if (loaded.includes(printedTag())) return null
+  const note = loaded.includes("<kagent-router") ? OLD_BLOCK : ""
   const marker = markerFor(input.session_id)
   fs.mkdirSync(MARKERS, { recursive: true })
 
@@ -166,7 +177,7 @@ export function handle(input) {
     }
     if (input.source === "compact") {
       fs.writeFileSync(marker, new Date().toISOString())
-      return { event, context: buildContext("compact", root) }
+      return { event, context: buildContext("compact", root) + note }
     }
     return null
   }
@@ -175,7 +186,7 @@ export function handle(input) {
     if (fs.existsSync(marker)) return null
     fs.writeFileSync(marker, new Date().toISOString())
     pruneOldMarkers()
-    return { event, context: buildContext("first", root) }
+    return { event, context: buildContext("first", root) + note }
   }
   return null
 }

@@ -1,10 +1,12 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseFrontmatter } from "../hooks/kagent-router.mjs"
+import { manifests } from "../scripts/bump.mjs"
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8")
@@ -44,9 +46,25 @@ test("marketplace sources exist and have manifests", () => {
 
 test("versions agree", () => {
   const v = json("package.json").version
-  for (const p of [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", "packs/web/.claude-plugin/plugin.json", "packs/convex/.claude-plugin/plugin.json"]) {
-    assert.equal(json(p).version, v, p)
-  }
+  const files = manifests(ROOT)
+  assert.equal(files.length, 6)
+  for (const p of files) assert.equal(json(p).version, v, `${p}: run npm run bump`)
+  assert.ok(read("README.md").includes(`Status: v${v}.`), "README.md: run npm run bump")
+})
+
+test("bump sets one version everywhere and refuses a bad one", () => {
+  const copy = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "kagent-bump-")), "kagent")
+  fs.cpSync(ROOT, copy, { recursive: true, filter: (f) => ![".git", "node_modules"].includes(path.basename(f)) })
+  const bump = (...args) => spawnSync("node", [path.join(copy, "scripts/bump.mjs"), ...args], { encoding: "utf8" })
+  const versions = () => manifests(copy).map((p) => JSON.parse(fs.readFileSync(path.join(copy, p), "utf8")).version)
+  const before = versions()
+  assert.equal(bump().status, 1)
+  assert.equal(bump("v9").status, 1)
+  assert.deepEqual(versions(), before)
+  assert.equal(bump("9.8.7").status, 0)
+  assert.deepEqual([...new Set(versions())], ["9.8.7"])
+  assert.match(fs.readFileSync(path.join(copy, "README.md"), "utf8"), /Status: v9\.8\.7\./)
+  fs.rmSync(path.dirname(copy), { recursive: true, force: true })
 })
 
 test("hook commands point at files that exist", () => {

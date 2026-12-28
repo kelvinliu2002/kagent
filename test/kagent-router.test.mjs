@@ -159,8 +159,8 @@ test("the text printed for AGENTS.md shortens the descriptions of repo skills on
   assert.match(run(env, prompt(env, "s1")).additionalContext, /- long-one: .*end\./)
 })
 
-test("the hook adds nothing when CLAUDE.md already loads the router", () => {
-  const block = "<!-- kagent -->\n<kagent-router>\n</kagent-router>\n<!-- kagent -->\n"
+test("the hook adds nothing when CLAUDE.md already loads the router of this version", () => {
+  const block = spawnSync("node", [HOOK, "--print", ROOT], { env: { ...process.env, CLAUDE_PLUGIN_ROOT: ROOT }, encoding: "utf8" }).stdout
   const write = (env, files) => {
     for (const [f, text] of Object.entries(files)) fs.writeFileSync(path.join(env.project, f), text)
     return [run(env, prompt(env, "s1")), run(env, start(env, "s1", "compact"))]
@@ -169,6 +169,18 @@ test("the hook adds nothing when CLAUDE.md already loads the router", () => {
   assert.deepEqual(write(setup(), { "CLAUDE.md": block }), [null, null])
   assert.ok(write(setup(), { "AGENTS.md": block }).every(Boolean))
   assert.ok(write(setup(), { "CLAUDE.md": "@AGENTS.md\n", "AGENTS.md": "# Rules\n" }).every(Boolean))
+})
+
+test("the hook replaces a router block from another version", () => {
+  for (const tag of ["<kagent-router>", '<kagent-router version="0.0.1">']) {
+    const env = setup()
+    fs.writeFileSync(path.join(env.project, "CLAUDE.md"), "@AGENTS.md\n")
+    fs.writeFileSync(path.join(env.project, "AGENTS.md"), `${tag}\n- old list\n</kagent-router>\n`)
+    for (const out of [run(env, prompt(env, "s1")), run(env, start(env, "s1", "compact"))]) {
+      assert.match(out.additionalContext, /- kagent:k-review:/, tag)
+      assert.match(out.additionalContext, /Ignore that block and follow this one/, tag)
+    }
+  }
 })
 
 test("replacement patterns in a skill description stay as text", () => {
