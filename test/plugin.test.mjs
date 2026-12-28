@@ -56,7 +56,7 @@ test("bump sets one version everywhere and refuses a bad one", () => {
   const copy = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "kagent-bump-")), "kagent")
   fs.cpSync(ROOT, copy, { recursive: true, filter: (f) => ![".git", "node_modules"].includes(path.basename(f)) })
   const bump = (...args) => spawnSync("node", [path.join(copy, "scripts/bump.mjs"), ...args], { encoding: "utf8" })
-  const versions = () => manifests(copy).map((p) => JSON.parse(fs.readFileSync(path.join(copy, p), "utf8")).version)
+  const versions = () => ["package.json", ...manifests(copy)].map((p) => JSON.parse(fs.readFileSync(path.join(copy, p), "utf8")).version)
   const before = versions()
   assert.equal(bump().status, 1)
   assert.equal(bump("v9").status, 1)
