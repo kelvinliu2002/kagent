@@ -149,6 +149,11 @@ test("no-prose passes for allowlisted files", () => {
   assert.equal(run("no-prose.mjs", dir).status, 0)
 })
 
+test("no-prose names the config file that the repo has", () => {
+  assert.match(run("no-prose.mjs", repo({ "a.md": "x\n", "kagent.json": "{}" }).dir).stderr, /prose\.allow in kagent\.json/)
+  assert.match(run("no-prose.mjs", repo({ "a.md": "x\n" }).dir).stderr, /prose\.allow in kstack\.json/)
+})
+
 test("no-prose enforces the CLAUDE.md budget", () => {
   const { dir } = repo({ "CLAUDE.md": "x".repeat(5000) })
   assert.match(run("no-prose.mjs", dir).stderr, /CLAUDE\.md: 5000 bytes, budget is 4000/)

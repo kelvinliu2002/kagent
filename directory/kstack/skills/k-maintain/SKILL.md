@@ -23,7 +23,7 @@ Make one fix for each rule. Do not fix old violations. Prove each new check fail
 - `description`: trigger words first, "ALWAYS use when ...", 250 characters or less.
 - One job per skill. Steps only. No reasons unless a step is confusing without one.
 - Test 3 prompts that must load the skill and 1 that must not.
-- Add a line for the skill to the `<kstack-router>` block in `AGENTS.md` if there is one.
+- Add a line for the skill to the `<kstack-router>` (or older `<kagent-router>`) block in `AGENTS.md` if there is one.
 
 ## 3. Pick the target
 

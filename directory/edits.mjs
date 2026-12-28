@@ -76,7 +76,7 @@ export const EDITS = {
     ["Prove each new check fails on a real violation.", "Make one fix for each rule. Do not fix old violations. Prove each new check fails on a real violation."],
     [" Decides kstack PR or repo change.", " Picks the strongest fix for this repo."],
     ["- `name` starts with `k-` in kstack. Use only", "- Put them in `.claude/skills/<name>/SKILL.md`. Use only"],
-    ["- Add 3 prompts that must load the skill and 1 that must not to `evals/triggers.json` in kstack.\n", "- Test 3 prompts that must load the skill and 1 that must not.\n- Add a line for the skill to the `<kstack-router>` block in `AGENTS.md` if there is one.\n"],
+    ["- Add 3 prompts that must load the skill and 1 that must not to `evals/triggers.json` in kstack.\n", "- Test 3 prompts that must load the skill and 1 that must not.\n- Add a line for the skill to the `<kstack-router>` (or older `<kagent-router>`) block in `AGENTS.md` if there is one.\n"],
     [
       /## 3\. Pick the target\n[\s\S]*?(?=## 5\. Report)/,
       "## 3. Pick the target\n\nChange this repo: its checks, rule table or `.claude/skills/`. If the rule is right for most repos, say so in the report, so that the user can propose it to the kstack project.\n\n",
@@ -119,7 +119,7 @@ export const EDITS = {
     ["from the past chats: the ones the user repeated most.", "from step 2: the ones that people repeated most."],
     [
       "and, only if the repo is also used with agents without hooks (it has `.codex/` or `.agents/`, or past Codex chats), the output of `node <kstack>/hooks/kstack-router.mjs --print <repo>` between `<!-- kstack -->` lines. If not, remove an old kstack or kagent block: in Claude Code the hook supplies this text and keeps it current.",
-      "one line \"Run the `check` command in `kstack.json` before you say that a change is done.\" if `kstack.json` has a `check`, and the router block from the end of this file between `<!-- kstack -->` lines.",
+      "one line \"Run the `check` command in `kstack.json` before you say that a change is done.\" if `kstack.json` has a `check`, and the router block from the end of this file between `<!-- kstack -->` lines, in place of an old kstack or kagent block.",
     ],
     [
       "`docs/agents/<topic>.md`: `node <kstack>/skills/k-init/split.mjs move AGENTS.md` with a plan on stdin, `{\"docs/agents/billing.md\": [\"## Billing\"]}`. Aim for 4 to 10 files, one for each kind of task. Do not retype the text.",

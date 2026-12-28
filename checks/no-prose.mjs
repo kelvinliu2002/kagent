@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs"
 import path from "node:path"
-import { changedFiles, isMain, loadConfig, matchesAny, parseArgs, report, trackedFiles } from "./lib.mjs"
+import { changedFiles, configName, isMain, loadConfig, matchesAny, parseArgs, report, trackedFiles } from "./lib.mjs"
 
 export const DEFAULT_ALLOW = ["README.md", "CLAUDE.md", "AGENTS.md", "LICENSE.md", "CHANGELOG.md", "**/SKILL.md", ".claude/**", ".agents/**", ".github/**", "docs/agents/**"]
 export const DEFAULT_BUDGET = { "CLAUDE.md": 4000, "AGENTS.md": 4000 }
@@ -33,6 +33,6 @@ if (isMain(import.meta.url)) {
   process.exitCode = report(
     "no-prose",
     check(args.root, args),
-    "Turn each rule into a check (type, lint, test) and delete the text. Keep only judgment calls, in the rule table. To keep a file on purpose, add its path to prose.allow in kstack.json."
+    `Turn each rule into a check (type, lint, test) and delete the text. Keep only judgment calls, in the rule table. To keep a file on purpose, add its path to prose.allow in ${configName(args.root) ?? "kstack.json"}.`
   )
 }

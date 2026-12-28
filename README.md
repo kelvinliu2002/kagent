@@ -13,7 +13,7 @@ claude plugin marketplace add kelvinliu2002/kstack
 claude plugin install kstack@kstack
 ```
 
-If you have kagent, the old name, remove it: `claude plugin marketplace remove kagent`. An update does not install kstack for you.
+If you have kagent, the old name, remove it: `claude plugin marketplace remove kagent`. An update can turn kagent off and not install kstack.
 
 Automatic updates: merge this into `~/.claude/settings.json`. The desktop app turns automatic updates off, so it also needs the `env` line.
 
