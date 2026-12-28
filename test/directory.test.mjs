@@ -6,14 +6,11 @@ import { fileURLToPath } from "node:url"
 import { applyEdits, build } from "../directory/build.mjs"
 
 const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "directory")
-const PLUGINS = ["kagent", "kagent-web"]
-const onDisk = PLUGINS.flatMap((name) =>
-  fs
-    .readdirSync(path.join(DIR, name), { recursive: true })
-    .map((file) => path.join(name, file))
-    .filter((file) => !fs.statSync(path.join(DIR, file)).isDirectory())
-    .map((file) => file.split(path.sep).join("/"))
-)
+const onDisk = fs
+  .readdirSync(path.join(DIR, "kagent"), { recursive: true })
+  .map((file) => path.join("kagent", file))
+  .filter((file) => !fs.statSync(path.join(DIR, file)).isDirectory())
+  .map((file) => file.split(path.sep).join("/"))
 
 function problems(file, data) {
   const out = []
@@ -38,20 +35,17 @@ function problems(file, data) {
   return out
 }
 
-test("the directory plugins are up to date with the main files", () => {
+test("the directory plugin is up to date with the main files", () => {
   const built = build()
   const fix = "run npm run build:directory"
   assert.deepEqual([...onDisk].sort(), Object.keys(built).sort(), fix)
   for (const [file, data] of Object.entries(built)) assert.ok(data.equals(fs.readFileSync(path.join(DIR, file))), `${file} is old: ${fix}`)
 })
 
-test("the directory plugins follow the rules of the directory portal", () => {
-  for (const name of PLUGINS) {
-    const files = onDisk.filter((f) => f.startsWith(`${name}/`))
-    for (const file of files) assert.deepEqual(problems(file, fs.readFileSync(path.join(DIR, file))), [], file)
-    const size = files.filter((f) => !f.endsWith(".png")).reduce((sum, f) => sum + fs.statSync(path.join(DIR, f)).size, 0)
-    assert.ok(size < 500 * 1024, `${name}: ${size} bytes`)
-  }
+test("the directory plugin follows the rules of the directory portal", () => {
+  for (const file of onDisk) assert.deepEqual(problems(file, fs.readFileSync(path.join(DIR, file))), [], file)
+  const size = onDisk.filter((f) => !f.endsWith(".png")).reduce((sum, f) => sum + fs.statSync(path.join(DIR, f)).size, 0)
+  assert.ok(size < 500 * 1024, `${size} bytes`)
 })
 
 const SKIPS_QUESTION =
@@ -73,14 +67,14 @@ test("directory text has no step that acts unasked and no approval step", () => 
     "kagent/skills/k-pr/SKILL.md": /at most 3 rounds/,
     "kagent/skills/k-recall/SKILL.md": /at most 5 \(/,
     "kagent/skills/k-init/SKILL.md": /subagents when it helps, at most 5/,
-    "kagent-web/agents/k-browser-e2e.md": /at most 30 steps/,
+    "kagent/agents/k-browser-e2e.md": /at most 30 steps/,
   }
   for (const [file, cap] of Object.entries(caps)) assert.match(fs.readFileSync(path.join(DIR, file), "utf8"), cap, file)
   assert.match(fs.readFileSync(path.join(DIR, "kagent/agents/k-reviewer.md"), "utf8"), /^tools: Read, Grep, Glob$/m)
 })
 
 test("each rule of the portal is caught", () => {
-  for (const file of ["hooks/hooks.json", "a.mjs", "package.json", "packs/web/.claude-plugin/plugin.json", "skills/k-a/AGENTS.md", ".claude-plugin/marketplace.json"]) {
+  for (const file of ["hooks/hooks.json", "a.mjs", "package.json", "nested/.claude-plugin/plugin.json", "skills/k-a/AGENTS.md", ".claude-plugin/marketplace.json"]) {
     assert.notDeepEqual(problems(`kagent/${file}`, ""), [], file)
   }
   for (const text of ["const a = 1", "    indented()", "Run `npx x`", "Run `npm install -g x`", "Read `<kagent>/core/CORE.md`", "Write @AGENTS.md", "  ```json\n  ```", "```text", "Read ~/.claude/projects"]) {

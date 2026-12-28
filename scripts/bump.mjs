@@ -7,14 +7,7 @@ import { isMain } from "../checks/lib.mjs"
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 
-export function manifests(root) {
-  const packs = fs
-    .readdirSync(path.join(root, "packs"), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => `packs/${entry.name}/.claude-plugin/plugin.json`)
-  const directory = ["directory/kagent/.claude-plugin/plugin.json", "directory/kagent-web/.claude-plugin/plugin.json"]
-  return [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ...packs, ...directory]
-}
+export const MANIFESTS = [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", "directory/kagent/.claude-plugin/plugin.json"]
 
 function replaceOnce(file, pattern, text) {
   const full = path.join(ROOT, file)
@@ -29,7 +22,7 @@ if (isMain(import.meta.url)) {
     console.error("Usage: npm run bump <major.minor.patch>")
     process.exit(1)
   }
-  for (const file of ["package.json", ...manifests(ROOT)]) replaceOnce(file, /"version": "[^"]*"/, `"version": "${version}"`)
+  for (const file of ["package.json", ...MANIFESTS]) replaceOnce(file, /"version": "[^"]*"/, `"version": "${version}"`)
   replaceOnce("README.md", /Status: v\d+\.\d+\.\d+\./, `Status: v${version}.`)
   process.exit(spawnSync("node", [path.join(ROOT, "directory/build.mjs")], { stdio: "inherit" }).status ?? 1)
 }

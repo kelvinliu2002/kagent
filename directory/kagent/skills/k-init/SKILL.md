@@ -93,5 +93,6 @@ Skills:
 - kagent:k-recall: ALWAYS use when the user asks where they left off, to recall, pick up or resume past work, what was decided or tried before, or names work you have no context for. Rebuilds it from outside this chat (PRs, issues, connected tools, git).
 - kagent:k-review: ALWAYS use when the user asks to review, check or audit a diff, branch, PR or changes, and before a PR opens or merges. An independent agent reviews, then you fix the findings. Do not read the diff before you load this.
 - kagent:k-ship: ALWAYS use when the user asks to release, deploy, ship to production or promote a branch. Checks that the release is ready, lists the exact release commands, and tells how to verify it.
+- kagent:k-web-perf: ALWAYS use when adding or changing a page, client data fetch, mutation or loading state in a web UI. Gives instant feedback, skeletons that match the layout, optimistic updates. Not for server-only code.
 </kagent-router>
 ```

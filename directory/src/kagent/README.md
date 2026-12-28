@@ -1,6 +1,6 @@
 # kagent
 
-A universal agent base: ten skills and an independent code reviewer. Install it in any repo. Project rules go on top.
+A universal agent base: eleven skills, an independent code reviewer and a browser test agent. Install it in any repo. Project rules go on top.
 
 **North star: agents do the work.** You get a reviewed PR or a prepared release, and you decide what happens with it.
 
@@ -14,8 +14,10 @@ A universal agent base: ten skills and an independent code reviewer. Install it 
 | k-catchup | Catches you up on the current chat: what changed since your last message, and what waits on you. |
 | k-own-words | Says your goal back in its own words, or restates its last message without jargon. Then keeps working. |
 | k-design | UI work without generic AI-looking design. |
+| k-web-perf | Instant feedback, skeletons that match the layout, and optimistic updates in web UIs. |
 | k-proof | Before and after screenshots, a short video or real command output, so that you can check the work without running it. |
 | k-review | Starts the independent `k-reviewer` agent, then fixes its findings. |
+| k-browser-e2e | Agent: walks a user path that you name in a real browser. Reports each step with console errors and failed network requests. |
 | k-pr | Branch, check, review, fix, then a PR that is ready to merge. |
 | k-ship | Checks that a release is ready. Lists the release commands, the rollback command and the smoke test. |
 
@@ -29,6 +31,7 @@ k-recall, k-catchup and k-own-words are adapted from pstack by Lauren Tan (MIT, 
 - "In your own words, what do I want?"
 - "Review this diff"
 - "Restyle the settings screen"
+- "Use k-browser-e2e to walk the sign-up path on my local app"
 - "We always use pnpm here, not npm"
 
 Run "set up kagent" first. It writes the skill list into `AGENTS.md`, so that the skills load without a command.
@@ -45,6 +48,7 @@ This plugin is only text. It has no hooks, scripts, servers or network calls of 
 - **k-ship** also writes the release steps that it found to `kagent.json`.
 - **k-pr, k-ship** use your own `git` and `gh`. k-ship only reads with them. When you ask for a PR, k-pr commits, sends the branch to your remote and opens the PR. It sends its later CI fixes to the same PR, at most 3 times. The skills have no merge, deploy or delete step. Your Claude permission settings apply to each command.
 - **k-review** starts the `k-reviewer` agent, which has only read tools, at most 3 times.
+- **k-browser-e2e** uses the browser tools that your Claude session already has, on the app that you name. It has no edit tools and no shell. It stops before a step that pays, sends a message, publishes, merges, deploys or deletes.
 - **k-init, k-review, k-pr, k-ship** run the `check` command from the repo's `kagent.json`, and k-init writes a line into `AGENTS.md` that tells later sessions to run it. That command comes from the repo. Read the file before you use kagent in a repo that you do not trust.
 
 ## Source

@@ -5,6 +5,7 @@
   "k-catchup": { "load": ["catch me up", "what happened while I was away?", "tl;dr, where are we?"], "skip": ["where did I leave off on the auth work?", "write a changelog entry for the pager fix"] },
   "k-own-words": { "load": ["in your own words, what do you think I want from this app?", "bro", "I don't follow, what does that mean?"], "skip": ["explain how the pager computes the page count"] },
   "k-design": { "load": ["build a landing page for this app", "restyle the settings screen", "make a dashboard for these metrics"], "skip": ["fix the off-by-one in the pager logic"] },
+  "k-web-perf": { "load": ["add a page that lists the receipts from /api/receipts", "make the save button on the settings form feel instant", "add a loading state to the settings page"], "skip": ["add an API route that returns the metrics as JSON", "fix the off-by-one in the pager logic"] },
   "k-proof": { "load": ["the settings form loses the team name when I save, fix it", "add a dark mode toggle to the settings page", "show me a video of the settings page working"], "skip": ["what does this function return?", "write a haiku about git"] },
   "k-review": { "load": ["review this diff", "check my PR before I merge", "audit the changes on this branch"], "skip": ["write a haiku about git"] },
   "k-pr": { "load": ["open a PR for this", "ship it", "land this change"], "skip": ["explain what a pull request is"] },

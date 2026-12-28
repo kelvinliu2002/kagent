@@ -1,6 +1,6 @@
 ---
 name: k-web-perf
-description: ALWAYS use when adding or changing a route, page, data fetch, mutation or loading state in a web app. Gives instant feedback, skeletons that match the layout, optimistic updates.
+description: ALWAYS use when adding or changing a page, client data fetch, mutation or loading state in a web UI. Gives instant feedback, skeletons that match the layout, optimistic updates. Not for server-only code.
 ---
 
 # k-web-perf

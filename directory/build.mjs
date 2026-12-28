@@ -4,11 +4,10 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { isMain } from "../checks/lib.mjs"
 import { REASONS, parseFrontmatter } from "../hooks/kagent-router.mjs"
-import { CORE, DESCRIPTIONS, DISPLAY_NAMES, EDITS, LEFT_OUT, ROUTER_APPENDIX } from "./edits.mjs"
+import { CORE, DESCRIPTION, DISPLAY_NAME, EDITS, LEFT_OUT, ROUTER_APPENDIX } from "./edits.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, "..")
-const SOURCES = { kagent: ".", "kagent-web": "packs/web" }
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), "utf8")
 
 export function applyEdits(name, text, edits) {
@@ -19,24 +18,20 @@ export function applyEdits(name, text, edits) {
   }, text)
 }
 
-function markdownIn(source, folder) {
-  const dir = path.join(ROOT, source, folder)
-  if (!fs.existsSync(dir)) return []
-  return fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".md")).sort().map((f) => path.posix.join(folder, f.split(path.sep).join("/")))
+function markdownIn(folder) {
+  return fs.readdirSync(path.join(ROOT, folder), { recursive: true }).filter((f) => f.endsWith(".md")).sort().map((f) => path.posix.join(folder, f.split(path.sep).join("/")))
 }
 
-function buildPlugin(name) {
-  const source = SOURCES[name]
+function buildPlugin() {
   const files = {}
-  for (const file of [...markdownIn(source, "skills"), ...markdownIn(source, "agents")]) {
-    const from = path.posix.join(source, file)
-    if (LEFT_OUT.includes(from)) continue
-    files[file] = applyEdits(from, read(from), EDITS[from] || [])
+  for (const file of [...markdownIn("skills"), ...markdownIn("agents")]) {
+    if (LEFT_OUT.includes(file)) continue
+    files[file] = applyEdits(file, read(file), EDITS[file] || [])
   }
-  const manifest = JSON.parse(read(source, ".claude-plugin/plugin.json"))
-  files[".claude-plugin/plugin.json"] = JSON.stringify({ ...manifest, displayName: DISPLAY_NAMES[name], description: DESCRIPTIONS[name] }, null, 2) + "\n"
-  files[".claude-plugin/icon.png"] = fs.readFileSync(path.join(ROOT, source, ".claude-plugin/icon.png"))
-  files["README.md"] = read("directory/src", name, "README.md")
+  const manifest = JSON.parse(read(".claude-plugin/plugin.json"))
+  files[".claude-plugin/plugin.json"] = JSON.stringify({ ...manifest, displayName: DISPLAY_NAME, description: DESCRIPTION }, null, 2) + "\n"
+  files[".claude-plugin/icon.png"] = fs.readFileSync(path.join(ROOT, ".claude-plugin/icon.png"))
+  files["README.md"] = read("directory/src/kagent/README.md")
   files.LICENSE = read("LICENSE")
   return files
 }
@@ -58,17 +53,14 @@ export function build() {
   for (const file of [...Object.keys(EDITS), ...LEFT_OUT]) {
     if (!fs.existsSync(path.join(ROOT, file))) throw new Error(`directory/edits.mjs names a missing file: ${file}`)
   }
-  const kagent = buildPlugin("kagent")
+  const kagent = buildPlugin()
   kagent["skills/k-init/SKILL.md"] += `${ROUTER_APPENDIX}\n\`\`\`text\n${routerBlock(kagent)}\n\`\`\`\n`
-  const plugins = { kagent, "kagent-web": buildPlugin("kagent-web") }
-  return Object.fromEntries(
-    Object.entries(plugins).flatMap(([name, files]) => Object.entries(files).map(([file, text]) => [`${name}/${file}`, Buffer.from(text)]))
-  )
+  return Object.fromEntries(Object.entries(kagent).map(([file, text]) => [`kagent/${file}`, Buffer.from(text)]))
 }
 
 if (isMain(import.meta.url)) {
   const files = build()
-  for (const name of Object.keys(SOURCES)) fs.rmSync(path.join(HERE, name), { recursive: true, force: true })
+  fs.rmSync(path.join(HERE, "kagent"), { recursive: true, force: true })
   for (const [file, data] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(HERE, file)), { recursive: true })
     fs.writeFileSync(path.join(HERE, file), data)

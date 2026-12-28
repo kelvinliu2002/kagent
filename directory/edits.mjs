@@ -1,12 +1,7 @@
-export const DESCRIPTIONS = {
-  kagent: "Universal agent base: skills for design, review, PRs, releases and project rules, and a setup skill that makes them trigger without a /command.",
-  "kagent-web": "Skills for web apps: perceived-performance pattern and a browser smoke-test agent.",
-}
+export const DESCRIPTION =
+  "Universal agent base: skills for design, review, PRs, releases and project rules, and a setup skill that makes them trigger without a /command."
 
-export const DISPLAY_NAMES = {
-  kagent: "kagent by kelvin",
-  "kagent-web": "kagent-web by kelvin",
-}
+export const DISPLAY_NAME = "kagent by kelvin"
 
 export const LEFT_OUT = ["skills/k-factory/SKILL.md"]
 
@@ -66,7 +61,7 @@ export const EDITS = {
       "If a real product choice or a fact that only they know is open, ask that one question.",
     ],
   ],
-  "packs/web/agents/k-browser-e2e.md": [
+  "agents/k-browser-e2e.md": [
     ["Walk the path in your brief in a real browser, step by step.", "Walk only the path in your brief in a real browser, step by step. Take at most 30 steps. End the walk before a step that pays, sends a message, publishes, merges, deploys or deletes, and report that step as not run."],
     ["status (pass or fail)", "status (pass, fail or not run)"],
     ['or with "All steps passed."', 'or with the first step that was not run and why, or with "All steps passed."'],

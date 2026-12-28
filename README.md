@@ -4,15 +4,13 @@ A universal agent base for Claude Code and Codex. Install it first in every repo
 
 **North star: no agent phobia.** An agent does not stop for a human when the human would only prompt an agent to do the same thing.
 
-Status: v0.1.3. Tested with Claude Code. **Codex support is untested.**
+Status: v0.1.4. Tested with Claude Code. **Codex support is untested.**
 
 ## Install (Claude Code)
 
 ```bash
 claude plugin marketplace add kelvinliu2002/kagent
 claude plugin install kagent@kagent
-claude plugin install kagent-web@kagent      # optional
-claude plugin install kagent-convex@kagent   # optional
 ```
 
 Automatic updates: merge this into `~/.claude/settings.json`. The desktop app turns automatic updates off, so it also needs the `env` line.
@@ -28,7 +26,7 @@ Automatic updates: merge this into `~/.claude/settings.json`. The desktop app tu
 
 Try a local copy for one session: `claude --plugin-dir <path to your clone>`.
 
-Then, in a repo, say "set up kagent". The hooks of the core plugin do nothing until k-init has run in that repo. The skills, the reviewer agent and the packs are available in every repo where the plugin is enabled.
+Then, in a repo, say "set up kagent". The hooks of the core plugin do nothing until k-init has run in that repo. The skills and agents are available in every repo where the plugin is enabled.
 
 ## Install (Codex, untested)
 
@@ -50,16 +48,18 @@ Nobody has tested kagent in Codex yet: not the install command, the manifest or 
 | k-catchup | Catches you up on the current chat: what changed since your last message, and what waits on you. |
 | k-own-words | Says your goal back in its own words, or restates its last message without jargon. Then keeps working. |
 | k-design | UI work without generic AI-looking design. |
+| k-web-perf | Instant feedback, matching skeletons and optimistic updates in web UIs. |
 | k-proof | Before and after screenshots, video or command output, in the chat and the PR. |
 | k-review | Independent reviewer agent with fresh context, then fixes. Each finding has a trigger, effect and proof. |
+| k-browser-e2e | Agent: walks a user path in a real browser, reports each step with console and network errors. |
 | k-pr | Branch, check, PR, review, fix, merge. No human gate. |
 | k-ship | Release steps, smoke test, rollback. |
 | k-factory | Manual: a whole project from any tracker to merged PRs. |
 | no-comments | Fails on comments, except tool directives with a reason and `why:` comments. |
 | no-prose | Fails on Markdown outside an allowlist, and on a `CLAUDE.md` or `AGENTS.md` over budget. |
 | presets | Strict TypeScript and ESLint configs. |
-| kagent-web | k-web-perf skill, k-browser-e2e agent. |
-| kagent-convex | Guidance before Convex edits, k-convex-migrations skill. |
+
+kagent has no rules for one stack (Convex, Supabase and so on). Put those in the repo, or use the plugin of the vendor.
 
 k-recall, k-catchup and k-own-words are adapted from `recall`, `ketchup`, `in-your-own-words` and `bro` in [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT, see `LICENSE`).
 
@@ -92,10 +92,10 @@ All hooks are plain Node scripts in this repo. They make no network calls.
 ```bash
 npm run check            # tests, no-comments, no-prose
 npm run eval:triggers    # live trigger test, needs the claude CLI
-npm run build:directory  # writes directory/kagent and directory/kagent-web
+npm run build:directory  # writes directory/kagent
 npm run bump 1.2.3       # sets the version in all manifests, then builds directory/
 ```
 
 Bump the version in every change: Claude Code does not update a plugin whose version is the same.
 
-`directory/` holds the text-only versions for the Claude plugin directory. They have no hooks and no scripts. `directory/build.mjs` generates them from the main files. Do not edit them by hand.
+`directory/kagent` is the text-only version for the Claude plugin directory. It has no hooks and no scripts. `directory/build.mjs` generates it from the main files. Do not edit it by hand.
