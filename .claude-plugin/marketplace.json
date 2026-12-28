@@ -4,5 +4,6 @@
   "description": "A universal agent base for Claude Code.",
   "plugins": [
     { "name": "kagent", "source": "./", "description": "Universal agent base: skill router, north star, core skills and checks." }
-  ]
+  ],
+  "renames": { "kagent-web": "kagent", "kagent-convex": null }
 }

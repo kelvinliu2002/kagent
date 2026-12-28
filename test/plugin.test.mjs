@@ -42,6 +42,10 @@ test("marketplace sources exist and have manifests", () => {
   }
 })
 
+test("the removed packs keep a rename, so old installs do not fail to load", () => {
+  assert.deepEqual(json(".claude-plugin/marketplace.json").renames, { "kagent-web": "kagent", "kagent-convex": null })
+})
+
 test("versions agree", () => {
   const v = json("package.json").version
   for (const p of MANIFESTS) assert.equal(json(p).version, v, `${p}: run npm run bump`)
