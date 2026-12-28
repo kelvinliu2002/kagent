@@ -1,5 +1,5 @@
 {
-  "k-init": { "load": ["set up kagent in this repo", "install kagent here", "init kagent for this project"], "skip": ["what does this function return?"] },
+  "k-init": { "load": ["set up kstack in this repo", "install kstack here", "init kstack for this project"], "skip": ["what does this function return?"] },
   "k-maintain": { "load": ["we always use pnpm here, not npm", "don't put business logic in route handlers", "make a skill that formats our changelog"], "skip": ["rename this variable to count"] },
   "k-recall": { "load": ["where did I leave off on the auth work?", "recall my work on receipt import", "what did we decide about the pager last week?"], "skip": ["catch me up", "add a recent activity list to the home page"] },
   "k-catchup": { "load": ["catch me up", "what happened while I was away?", "tl;dr, where are we?"], "skip": ["where did I leave off on the auth work?", "write a changelog entry for the pager fix"] },

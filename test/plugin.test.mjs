@@ -5,7 +5,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import { parseFrontmatter } from "../hooks/kagent-router.mjs"
+import { parseFrontmatter } from "../hooks/kstack-router.mjs"
 import { MANIFESTS } from "../scripts/bump.mjs"
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
@@ -42,8 +42,8 @@ test("marketplace sources exist and have manifests", () => {
   }
 })
 
-test("the removed packs keep a rename, so old installs do not fail to load", () => {
-  assert.deepEqual(json(".claude-plugin/marketplace.json").renames, { "kagent-web": "kagent", "kagent-convex": null })
+test("the old names keep a rename, so old installs do not fail to load", () => {
+  assert.deepEqual(json(".claude-plugin/marketplace.json").renames, { "kagent": "kstack", "kagent-web": "kstack", "kagent-convex": null })
 })
 
 test("versions agree", () => {
@@ -53,7 +53,7 @@ test("versions agree", () => {
 })
 
 test("bump sets one version everywhere and refuses a bad one", () => {
-  const copy = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "kagent-bump-")), "kagent")
+  const copy = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "kstack-bump-")), "kstack")
   fs.cpSync(ROOT, copy, { recursive: true, filter: (f) => ![".git", "node_modules"].includes(path.basename(f)) })
   const bump = (...args) => spawnSync("node", [path.join(copy, "scripts/bump.mjs"), ...args], { encoding: "utf8" })
   const versions = () => ["package.json", ...MANIFESTS].map((p) => JSON.parse(fs.readFileSync(path.join(copy, p), "utf8")).version)

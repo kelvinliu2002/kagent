@@ -9,13 +9,19 @@ export function isMain(url) {
   return Boolean(process.argv[1]) && fs.existsSync(process.argv[1]) && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(url))
 }
 
+export const OLD_CONFIG = "kagent.json"
+
+export function configName(root) {
+  return ["kstack.json", OLD_CONFIG].find((name) => fs.existsSync(path.join(root, name))) ?? null
+}
+
 export function loadConfig(root) {
-  const file = path.join(root, "kagent.json")
-  if (!fs.existsSync(file)) return {}
+  const name = configName(root)
+  if (!name) return {}
   try {
-    return JSON.parse(fs.readFileSync(file, "utf8")) || {}
+    return JSON.parse(fs.readFileSync(path.join(root, name), "utf8")) || {}
   } catch (error) {
-    throw new Error(`kagent.json is not valid JSON: ${error.message}`)
+    throw new Error(`${name} is not valid JSON: ${error.message}`)
   }
 }
 
@@ -43,7 +49,7 @@ function findMergeBase(root, base) {
   try {
     return git(root, ["merge-base", base, "HEAD"])[0]
   } catch {
-    process.stderr.write(`Cannot find the base branch "${base}". Fetch it with its full history (git fetch origin ${base}:${base}, or fetch-depth: 0 in CI), or correct "base" in kagent.json.\n`)
+    process.stderr.write(`Cannot find the base branch "${base}". Fetch it with its full history (git fetch origin ${base}:${base}, or fetch-depth: 0 in CI), or correct "base" in ${configName(root) ?? "kstack.json"}.\n`)
     process.exit(1)
   }
 }

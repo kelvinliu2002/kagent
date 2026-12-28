@@ -3,5 +3,5 @@
   "check": "npm run check",
   "base": "main",
   "comments": { "allow": [], "ignore": ["test/fixtures/**"] },
-  "prose": { "allow": ["core/*.md", "agents/*.md", "directory/**"], "budget": { "README.md": 6800 } }
+  "prose": { "allow": ["core/*.md", "agents/*.md", "directory/**"], "budget": { "README.md": 7100 } }
 }

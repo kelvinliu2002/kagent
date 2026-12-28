@@ -6,7 +6,7 @@ import path from "node:path"
 import readline from "node:readline"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
-import { buildContext } from "../hooks/kagent-router.mjs"
+import { buildContext } from "../hooks/kstack-router.mjs"
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const PARALLEL = 6
@@ -20,7 +20,7 @@ const { values, positionals } = parseArgs({
 const [onlySkill, onlyPrompt] = positionals
 if (!MODES.includes(values.mode)) throw new Error(`--mode must be one of: ${MODES.join(", ")}`)
 if (!/^[1-9]\d*$/.test(values.runs)) throw new Error("--runs must be a positive whole number")
-const PLUGIN = values.mode.startsWith("directory") ? path.join(ROOT, "directory", "kagent") : ROOT
+const PLUGIN = values.mode.startsWith("directory") ? path.join(ROOT, "directory", "kstack") : ROOT
 
 const PAGER = "export function pageCount(total: number, size: number) {\n  return Math.floor(total / size)\n}\n"
 const FIXTURE = {
@@ -39,15 +39,15 @@ function routerText(dir) {
 }
 
 function makeRepo() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kagent-eval-"))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kstack-eval-"))
   const git = (...args) => spawnSync("git", ["-c", "user.name=eval", "-c", "user.email=eval@example.com", ...args], { cwd: dir })
   for (const [file, text] of Object.entries(FIXTURE)) {
     fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true })
     fs.writeFileSync(path.join(dir, file), text)
   }
-  if (values.mode !== "directory-before") fs.writeFileSync(path.join(dir, "kagent.json"), "{}\n")
+  if (values.mode !== "directory-before") fs.writeFileSync(path.join(dir, "kstack.json"), "{}\n")
   const router = routerText(dir)
-  fs.writeFileSync(path.join(dir, "AGENTS.md"), `# Tally\n${router && `\n<!-- kagent -->\n${router}\n<!-- kagent -->\n`}`)
+  fs.writeFileSync(path.join(dir, "AGENTS.md"), `# Tally\n${router && `\n<!-- kstack -->\n${router}\n<!-- kstack -->\n`}`)
   fs.writeFileSync(path.join(dir, "CLAUDE.md"), "@AGENTS.md\n")
   git("init", "-q", "-b", "main")
   git("add", ".")
@@ -61,7 +61,7 @@ function makeRepo() {
 function isLoad(block, skill) {
   if (block.type !== "tool_use") return false
   const { skill: name, file_path: file } = block.input
-  return name === skill || name === `kagent:${skill}` || Boolean(file?.endsWith(`skills/${skill}/SKILL.md`))
+  return name === skill || name === `kstack:${skill}` || Boolean(file?.endsWith(`skills/${skill}/SKILL.md`))
 }
 
 async function run(skill, prompt) {

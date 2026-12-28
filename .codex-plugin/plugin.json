@@ -1,9 +1,9 @@
 {
-  "name": "kagent",
-  "version": "0.1.4",
+  "name": "kstack",
+  "version": "0.2.0",
   "description": "Universal agent base: core skills and checks. Codex has no hooks: run k-init to write the router into AGENTS.md.",
   "author": { "name": "kelvinliu2002" },
-  "repository": "https://github.com/kelvinliu2002/kagent",
+  "repository": "https://github.com/kelvinliu2002/kstack",
   "license": "MIT",
   "skills": "./skills/"
 }

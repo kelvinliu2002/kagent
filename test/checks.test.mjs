@@ -12,7 +12,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const bad = (src, ext = ".ts") => findComments(src, ext).filter((c) => !isAllowed(c, DEFAULT_ALLOW))
 
 function repo(files) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kagent-chk-"))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kstack-chk-"))
   const g = (...a) => execFileSync("git", a, { cwd: dir, stdio: "ignore" })
   g("init", "-q", "-b", "main")
   g("config", "user.email", "t@example.com")
@@ -127,8 +127,13 @@ test("no-comments reads URLs in JSX text and # inside shell expansions", () => {
   assert.equal(bad('n=${#arr[@]}\necho $# # real\n', ".sh").length, 1)
 })
 
-test("no-comments honours kagent.json ignore", () => {
+test("no-comments honours the old config name kagent.json", () => {
   const { dir } = repo({ "gen/x.ts": "// generated\n", "kagent.json": '{"comments":{"ignore":["gen/**"]}}' })
+  assert.equal(run("no-comments.mjs", dir).status, 0)
+})
+
+test("no-comments honours kstack.json ignore", () => {
+  const { dir } = repo({ "gen/x.ts": "// generated\n", "kstack.json": '{"comments":{"ignore":["gen/**"]}}' })
   assert.equal(run("no-comments.mjs", dir).status, 0)
 })
 
@@ -140,7 +145,7 @@ test("no-prose fails on a Markdown file outside the allowlist", () => {
 })
 
 test("no-prose passes for allowlisted files", () => {
-  const { dir } = repo({ "README.md": "# x\n", "skills/a/SKILL.md": "x\n", "kagent.json": '{"prose":{"allow":["docs/*.md"]}}', "docs/ok.md": "x\n" })
+  const { dir } = repo({ "README.md": "# x\n", "skills/a/SKILL.md": "x\n", "kstack.json": '{"prose":{"allow":["docs/*.md"]}}', "docs/ok.md": "x\n" })
   assert.equal(run("no-prose.mjs", dir).status, 0)
 })
 
@@ -167,7 +172,7 @@ test("the checks find violations in files with non-ASCII names and uppercase ext
 
 test("a check that runs through a symlink still checks", () => {
   const { dir } = repo({ "a.ts": "const a = 1 // note\n" })
-  const link = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "kagent-link-")), "kagent")
+  const link = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "kstack-link-")), "kstack")
   fs.symlinkSync(ROOT, link)
   const r = spawnSync("node", [path.join(link, "checks", "no-comments.mjs"), "--root", dir], { encoding: "utf8" })
   assert.equal(r.status, 1)

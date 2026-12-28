@@ -4,12 +4,12 @@ import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { verify } from "../hooks/kagent-verify.mjs"
+import { verify } from "../hooks/kstack-verify.mjs"
 
 function repo(check) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kagent-ver-"))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kstack-ver-"))
   execFileSync("git", ["init", "-q"], { cwd: dir })
-  if (check !== undefined) fs.writeFileSync(path.join(dir, "kagent.json"), JSON.stringify({ check }))
+  if (check !== undefined) fs.writeFileSync(path.join(dir, "kstack.json"), JSON.stringify({ check }))
   execFileSync("git", ["add", "-A"], { cwd: dir })
   execFileSync("git", ["-c", "user.email=t@e.c", "-c", "user.name=t", "commit", "-qm", "i", "--allow-empty"], { cwd: dir })
   return dir
@@ -23,7 +23,7 @@ test("failing check on a dirty tree returns the output", () => {
   const dir = repo("echo broken-thing && exit 1")
   fs.writeFileSync(path.join(dir, "x.txt"), "x")
   const msg = verify({ cwd: dir })
-  assert.match(msg, /kagent check failed/)
+  assert.match(msg, /kstack check failed/)
   assert.match(msg, /broken-thing/)
 })
 
@@ -39,7 +39,7 @@ test("a second stop does not loop", () => {
   assert.equal(verify({ cwd: dir, stop_hook_active: true }), null)
 })
 
-test("repo without kagent.json is skipped", () => {
+test("repo without kstack.json is skipped", () => {
   const dir = repo()
   fs.writeFileSync(path.join(dir, "x.txt"), "x")
   assert.equal(verify({ cwd: dir }), null)
@@ -51,13 +51,24 @@ test("a passing check with a large output passes", () => {
   assert.equal(verify({ cwd: dir }), null)
 })
 
-test("an invalid kagent.json is reported", () => {
-  const dir = repo("exit 0")
-  fs.writeFileSync(path.join(dir, "kagent.json"), '{"check":"exit 1",}')
+test("the old config name kagent.json still runs its check, and kstack.json wins", () => {
+  const dir = repo("echo new; exit 1")
+  fs.renameSync(path.join(dir, "kstack.json"), path.join(dir, "kagent.json"))
+  assert.match(verify({ cwd: dir }), /new/)
+  fs.writeFileSync(path.join(dir, "kstack.json"), '{"check":"true"}')
+  assert.equal(verify({ cwd: dir }), null)
+  fs.rmSync(path.join(dir, "kstack.json"))
+  fs.writeFileSync(path.join(dir, "kagent.json"), "{,}")
   assert.match(verify({ cwd: dir }), /kagent\.json is not valid JSON/)
 })
 
-test("the kagent.json of a parent folder does not apply inside another git repo", () => {
+test("an invalid kstack.json is reported", () => {
+  const dir = repo("exit 0")
+  fs.writeFileSync(path.join(dir, "kstack.json"), '{"check":"exit 1",}')
+  assert.match(verify({ cwd: dir }), /kstack\.json is not valid JSON/)
+})
+
+test("the kstack.json of a parent folder does not apply inside another git repo", () => {
   const outer = repo("exit 1")
   const inner = path.join(outer, "inner")
   fs.mkdirSync(inner)

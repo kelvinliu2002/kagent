@@ -1,9 +1,9 @@
 {
-  "name": "kagent",
+  "name": "kstack",
   "owner": { "name": "kelvinliu2002" },
   "plugins": [
     {
-      "name": "kagent",
+      "name": "kstack",
       "source": { "source": "local", "path": "./" },
       "description": "Universal agent base: core skills and checks.",
       "category": "Coding",

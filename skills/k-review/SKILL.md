@@ -5,7 +5,7 @@ description: ALWAYS use when the user asks to review, check or audit a diff, bra
 
 # k-review
 
-1. Scope: the diff named by the user, or the current branch against its base (`kagent.json` `base`, else the default branch), including uncommitted changes.
+1. Scope: the diff named by the user, or the current branch against its base (`kstack.json` `base`, or `kagent.json` in an older repo, else the default branch), including uncommitted changes.
 2. Start the `k-reviewer` agent with the scope only. Do not pass your own view of the change.
 3. For each finding, reproduce the exact case that it describes: same input, path and state. A similar or easier case proves nothing.
    - The case fails: accept it.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execSync, spawnSync } from "node:child_process"
-import { findInitRoot } from "./kagent-router.mjs"
+import { findInitRoot } from "./kstack-router.mjs"
 import { isMain, loadConfig } from "../checks/lib.mjs"
 
 const MAX_LINES = 60
@@ -30,7 +30,7 @@ export function verify(input) {
   if (r.status === 0) return null
   const out = `${r.stdout || ""}${r.stderr || ""}`.trim().split("\n").slice(-MAX_LINES).join("\n")
   const why = r.error?.code === "ETIMEDOUT" ? ` (stopped after ${TIMEOUT_MS / 60000} minutes)` : ""
-  return `kagent check failed${why}: \`${cmd}\`\n\n${out}\n\nFix these, then finish.`
+  return `kstack check failed${why}: \`${cmd}\`\n\n${out}\n\nFix these, then finish.`
 }
 
 async function main() {

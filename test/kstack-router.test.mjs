@@ -7,10 +7,10 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
-const HOOK = path.join(ROOT, "hooks", "kagent-router.mjs")
+const HOOK = path.join(ROOT, "hooks", "kstack-router.mjs")
 
 function setup() {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "kagent-test-"))
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "kstack-test-"))
   const project = path.join(tmp, "project")
   const skill = (name, fm) => {
     const dir = path.join(project, ".claude", "skills", name)
@@ -20,7 +20,7 @@ function setup() {
   skill("deploy", "name: deploy\ndescription: ALWAYS use when the user says ship or deploy.")
   skill("folded", "name: folded\ndescription:\n  Plans schema migrations.\n  Use for backfills.")
   skill("manual", "name: manual\ndescription: Only by hand.\ndisable-model-invocation: true")
-  fs.writeFileSync(path.join(project, "kagent.json"), "{}\n")
+  fs.writeFileSync(path.join(project, "kstack.json"), "{}\n")
   const home = path.join(tmp, "home")
   fs.mkdirSync(home)
   return { tmp, project, home, data: path.join(tmp, "data") }
@@ -43,7 +43,7 @@ test("first prompt adds the router with the skill list", () => {
   const env = setup()
   const out = run(env, prompt(env, "s1"))
   assert.equal(out.hookEventName, "UserPromptSubmit")
-  assert.match(out.additionalContext, /<kagent-router>/)
+  assert.match(out.additionalContext, /<kstack-router>/)
   assert.match(out.additionalContext, /- deploy: ALWAYS use when the user says ship or deploy\./)
   assert.match(out.additionalContext, /- folded: Plans schema migrations\. Use for backfills\./)
 })
@@ -89,12 +89,12 @@ test("startup and resume add nothing", () => {
   assert.equal(run(env, start(env, "s1", "resume")), null)
 })
 
-test("a repo with no own skills gets the north star and the kagent skills", () => {
+test("a repo with no own skills gets the north star and the kstack skills", () => {
   const env = setup()
   fs.rmSync(path.join(env.project, ".claude"), { recursive: true })
   const out = run(env, prompt(env, "s1"))
   assert.match(out.additionalContext, /North star: no agent phobia/)
-  assert.match(out.additionalContext, /- kagent:k-review:/)
+  assert.match(out.additionalContext, /- kstack:k-review:/)
   assert.doesNotMatch(out.additionalContext, /k-factory/)
 })
 
@@ -105,16 +105,16 @@ test("the router text carries the north star", () => {
 
 test("before init the hook adds nothing, even the north star", () => {
   const env = setup()
-  fs.rmSync(path.join(env.project, "kagent.json"))
+  fs.rmSync(path.join(env.project, "kstack.json"))
   assert.equal(run(env, prompt(env, "s1")), null)
   assert.equal(run(env, start(env, "s1", "compact")), null)
 })
 
 test("init in the middle of a session loads the router on the next prompt", () => {
   const env = setup()
-  fs.rmSync(path.join(env.project, "kagent.json"))
+  fs.rmSync(path.join(env.project, "kstack.json"))
   run(env, prompt(env, "s1"))
-  fs.writeFileSync(path.join(env.project, "kagent.json"), "{}\n")
+  fs.writeFileSync(path.join(env.project, "kstack.json"), "{}\n")
   assert.ok(run(env, prompt(env, "s1")))
 })
 
@@ -155,7 +155,7 @@ test("the text printed for AGENTS.md shortens the descriptions of repo skills on
     encoding: "utf8",
   }).stdout
   assert.equal(printed.match(/- long-one: (.*) \(/)[1].length, 110)
-  assert.match(printed, /- kagent:k-review: .*Do not read the diff before you load this\./)
+  assert.match(printed, /- kstack:k-review: .*Do not read the diff before you load this\./)
   assert.match(run(env, prompt(env, "s1")).additionalContext, /- long-one: .*end\./)
 })
 
@@ -172,15 +172,26 @@ test("the hook adds nothing when CLAUDE.md already loads the router of this vers
 })
 
 test("the hook replaces a router block from another version", () => {
-  for (const tag of ["<kagent-router>", '<kagent-router version="0.0.1">']) {
+  for (const tag of ["<kstack-router>", '<kstack-router version="0.0.1">', "<kagent-router>", '<kagent-router version="0.1.4">']) {
     const env = setup()
     fs.writeFileSync(path.join(env.project, "CLAUDE.md"), "@AGENTS.md\n")
-    fs.writeFileSync(path.join(env.project, "AGENTS.md"), `${tag}\n- old list\n</kagent-router>\n`)
+    fs.writeFileSync(path.join(env.project, "AGENTS.md"), `${tag}\n- old list\n</kstack-router>\n`)
     for (const out of [run(env, prompt(env, "s1")), run(env, start(env, "s1", "compact"))]) {
-      assert.match(out.additionalContext, /- kagent:k-review:/, tag)
-      assert.match(out.additionalContext, /^The kagent-router block .* Ignore that block and follow this one\./, tag)
+      assert.match(out.additionalContext, /- kstack:k-review:/, tag)
+      assert.match(out.additionalContext, /^The kstack-router or kagent-router block .* Ignore that block and follow this one\./, tag)
     }
   }
+})
+
+test("a repo with the old config name works and learns the new skill names", () => {
+  const env = setup()
+  fs.renameSync(path.join(env.project, "kstack.json"), path.join(env.project, "kagent.json"))
+  for (const out of [run(env, prompt(env, "s1")), run(env, start(env, "s1", "compact"))]) {
+    assert.match(out.additionalContext, /^This repo uses kagent, the old name of kstack\./)
+    assert.match(out.additionalContext, /- kstack:k-review:/)
+  }
+  fs.writeFileSync(path.join(env.project, "kstack.json"), "{}\n")
+  assert.doesNotMatch(run(env, prompt(env, "s2")).additionalContext, /old name/)
 })
 
 test("replacement patterns in a skill description stay as text", () => {
@@ -190,5 +201,5 @@ test("replacement patterns in a skill description stay as text", () => {
   fs.writeFileSync(path.join(dir, "SKILL.md"), "---\nname: price\ndescription: Use for $& or $` text.\n---\n")
   const text = run(env, prompt(env, "s1")).additionalContext
   assert.match(text, /- price: Use for \$& or \$` text\./)
-  assert.equal(text.match(/<kagent-router>/g).length, 1)
+  assert.equal(text.match(/<kstack-router>/g).length, 1)
 })

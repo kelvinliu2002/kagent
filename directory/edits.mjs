@@ -1,7 +1,7 @@
 export const DESCRIPTION =
   "Universal agent base: skills for design, review, PRs, releases and project rules, and a setup skill that makes them trigger without a /command."
 
-export const DISPLAY_NAME = "kagent by kelvin"
+export const DISPLAY_NAME = "kstack by kelvin"
 
 export const LEFT_OUT = ["skills/k-factory/SKILL.md"]
 
@@ -34,8 +34,8 @@ export const EDITS = {
       `3. If the release uses a PR, find the open one (for example the release branch into the production branch). If there is none, the command that opens it is the first one in the list of step 4.
 4. List the release steps in order, with the exact command and target of each one: deploy, migrations, cache, flags. Name the data that a migration changes. Add the rollback command.
 5. Write the smoke test: the main user path, and the logs and errors to look at for 5 minutes.
-6. If the steps were not in \`kagent.json\`, write them to \`kagent.json\` \`release\` as a list of commands.
-7. The skill ends here. Call the release ready only if all of step 2 passes, else call it blocked and say why. Report: what is in the release, the checks that passed, the list of commands, the smoke test, the links, and that \`kagent.json\` has a new uncommitted list, if you wrote one.`,
+6. If the steps were not in \`kstack.json\`, write them to \`kstack.json\` \`release\` as a list of commands.
+7. The skill ends here. Call the release ready only if all of step 2 passes, else call it blocked and say why. Report: what is in the release, the checks that passed, the list of commands, the smoke test, the links, and that \`kstack.json\` has a new uncommitted list, if you wrote one.`,
     ],
   ],
   "skills/k-review/SKILL.md": [
@@ -74,12 +74,12 @@ export const EDITS = {
   "skills/k-maintain/SKILL.md": [
     ["one supported way per task, delete the old way.", "one supported way per task. Change only the code that the rule is about."],
     ["Prove each new check fails on a real violation.", "Make one fix for each rule. Do not fix old violations. Prove each new check fails on a real violation."],
-    [" Decides kagent PR or repo change.", " Picks the strongest fix for this repo."],
-    ["- `name` starts with `k-` in kagent. Use only", "- Put them in `.claude/skills/<name>/SKILL.md`. Use only"],
-    ["- Add 3 prompts that must load the skill and 1 that must not to `evals/triggers.json` in kagent.\n", "- Test 3 prompts that must load the skill and 1 that must not.\n- Add a line for the skill to the `<kagent-router>` block in `AGENTS.md` if there is one.\n"],
+    [" Decides kstack PR or repo change.", " Picks the strongest fix for this repo."],
+    ["- `name` starts with `k-` in kstack. Use only", "- Put them in `.claude/skills/<name>/SKILL.md`. Use only"],
+    ["- Add 3 prompts that must load the skill and 1 that must not to `evals/triggers.json` in kstack.\n", "- Test 3 prompts that must load the skill and 1 that must not.\n- Add a line for the skill to the `<kstack-router>` block in `AGENTS.md` if there is one.\n"],
     [
       /## 3\. Pick the target\n[\s\S]*?(?=## 5\. Report)/,
-      "## 3. Pick the target\n\nChange this repo: its checks, rule table or `.claude/skills/`. If the rule is right for most repos, say so in the report, so that the user can propose it to the kagent project.\n\n",
+      "## 3. Pick the target\n\nChange this repo: its checks, rule table or `.claude/skills/`. If the rule is right for most repos, say so in the report, so that the user can propose it to the kstack project.\n\n",
     ],
     ["## 5. Report", "## 4. Report"],
     [", and which target you picked and why.", "."],
@@ -103,7 +103,7 @@ export const EDITS = {
   ],
   "skills/k-init/SKILL.md": [
     ["Reads the repo and its past chats, backs up", "Reads the repo and its git history, backs up"],
-    ["`<kagent>` is the folder two levels above this file. Part 1", "Part 1"],
+    ["`<kstack>` is the folder two levels above this file. Part 1", "Part 1"],
     ["Part 2 runs only if the user chooses it. Ask nothing else.", "Part 2 runs only if the user chooses it. All work stays on a local branch."],
     ["in short form, unless it is wrong or repeated.", "in short form. Write a repeated rule once. If a rule looks wrong, keep it and name it in the report."],
     [
@@ -111,40 +111,40 @@ export const EDITS = {
       "2. Find the rules that people repeat: read `git log`, reverts and PR review comments. Do not read chat logs. Look for stated conventions (\"we always\", \"don't\", \"use X, not Y\") and repeated corrections. No git repo: use only the rules in the old agent files.\n",
     ],
     [
-      /4\. Write `kagent\.json` at the repo root:\n {3}```json\n[\s\S]*?\n {3}```\n/,
-      '4. Write `kagent.json` at the repo root: `{ "version": 1, "check": "<the repo\'s own commands, joined with &&>", "base": "<default branch>" }`.\n',
+      /4\. Write `kstack\.json` at the repo root:\n {3}```json\n[\s\S]*?\n {3}```\n/,
+      '4. Write `kstack.json` at the repo root: `{ "version": 1, "check": "<the repo\'s own commands, joined with &&>", "base": "<default branch>" }`.\n',
     ],
     ["`check` runs each time an agent stops with changed files.", "k-review, k-pr and k-ship run `check`."],
     ["(vitest: `npx vitest run --changed <base>`, jest: `npx jest --changedSince=<base>`)", "(vitest: `vitest run --changed <base>`, jest: `jest --changedSince=<base>`), through the repo's package manager"],
     ["from the past chats: the ones the user repeated most.", "from step 2: the ones that people repeated most."],
     [
-      "and, only if the repo is also used with agents without hooks (it has `.codex/` or `.agents/`, or past Codex chats), the output of `node <kagent>/hooks/kagent-router.mjs --print <repo>` between `<!-- kagent -->` lines. If not, remove an old kagent block: in Claude Code the hook supplies this text and keeps it current.",
-      "one line \"Run the `check` command in `kagent.json` before you say that a change is done.\" if `kagent.json` has a `check`, and the router block from the end of this file between `<!-- kagent -->` lines.",
+      "and, only if the repo is also used with agents without hooks (it has `.codex/` or `.agents/`, or past Codex chats), the output of `node <kstack>/hooks/kstack-router.mjs --print <repo>` between `<!-- kstack -->` lines. If not, remove an old kstack or kagent block: in Claude Code the hook supplies this text and keeps it current.",
+      "one line \"Run the `check` command in `kstack.json` before you say that a change is done.\" if `kstack.json` has a `check`, and the router block from the end of this file between `<!-- kstack -->` lines.",
     ],
     [
-      "`docs/agents/<topic>.md`: `node <kagent>/skills/k-init/split.mjs move AGENTS.md` with a plan on stdin, `{\"docs/agents/billing.md\": [\"## Billing\"]}`. Aim for 4 to 10 files, one for each kind of task. Do not retype the text.",
+      "`docs/agents/<topic>.md`: `node <kstack>/skills/k-init/split.mjs move AGENTS.md` with a plan on stdin, `{\"docs/agents/billing.md\": [\"## Billing\"]}`. Aim for 4 to 10 files, one for each kind of task. Do not retype the text.",
       "`docs/agents/<topic>.md`. Aim for 4 to 10 files, one for each kind of task. Copy line ranges with a shell command. Do not retype the text.",
     ],
     [
-      "Run `node <kagent>/skills/k-init/split.mjs check <old file> AGENTS.md docs/agents/*.md` for each old file. Put back each line it prints,",
+      "Run `node <kstack>/skills/k-init/split.mjs check <old file> AGENTS.md docs/agents/*.md` for each old file. Put back each line it prints,",
       "For each old file, use a shell command to list each line that is in none of `AGENTS.md` and `docs/agents/*.md`. Put back each line it lists,",
     ],
     ["Items 1 and 3 need a git repo: without one, do not show them.", "Item 2 needs a git repo: without one, do not show it."],
     [
-      /1\. Kagent checks: no-comments[\s\S]*?4\. Rule checks:/,
+      /1\. Kstack checks: no-comments[\s\S]*?4\. Rule checks:/,
       "1. Strict presets: strict lint and TypeScript rules. Old violations are recorded, not fixed.\n2. CI: run `check` on each pull request.\n3. Rule checks:",
     ],
-    [/- Kagent checks: copy [^\n]*\n/, ""],
+    [/- Kstack checks: copy [^\n]*\n/, ""],
     [
       /- Strict presets, ESLint: [^\n]*\n- Strict presets, TypeScript: [^\n]*\n/,
       "- Strict presets, ESLint: turn on the strict rule sets that the repo's installed plugins have, keep the repo's own plugins and ignores, then run the repo's own ESLint once with `--suppress-all`. It records old violations in `eslint-suppressions.json`. Set a rule that cannot be suppressed to `warn`.\n- Strict presets, TypeScript: turn on `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals` and `noUnusedParameters`. Set each flag that fails on old code to `false`.\n",
     ],
-    ['("Add kagent checks")', '("Add strict checks")'],
+    ['("Add kstack checks")', '("Add strict checks")'],
     ["the files you changed, the chat sources you used, the rules you added, and each old rule you removed.", "the branch, the files you changed, the rules you added, and each old rule that looks wrong."],
     ["## Part 3: land and report", "## Part 3: review and report"],
     [
       /1\. Land the branch with k-pr, with these limits\. [^\n]*/,
-      "1. Start the `k-reviewer` agent once on the diff of the init commits, without the \"Save edits\" commit, as in step 2 of k-review. Fix the findings that the diff proves, run `check` once if there is one, and amend each fix into the commit of its part. The work ends on the local branch `kagent-init`, ready for a PR. Tell the user to use a rebase merge, so that one plain `git revert` undoes each part. If you made a \"Save edits\" commit, say that the branch also holds the user's unfinished work. No git repo: skip this step.",
+      "1. Start the `k-reviewer` agent once on the diff of the init commits, without the \"Save edits\" commit, as in step 2 of k-review. Fix the findings that the diff proves, run `check` once if there is one, and amend each fix into the commit of its part. The work ends on the local branch `kstack-init`, ready for a PR. Tell the user to use a rebase merge, so that one plain `git revert` undoes each part. If you made a \"Save edits\" commit, say that the branch also holds the user's unfinished work. No git repo: skip this step.",
     ],
   ],
 }

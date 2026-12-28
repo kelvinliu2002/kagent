@@ -33,6 +33,6 @@ if (isMain(import.meta.url)) {
   process.exitCode = report(
     "no-prose",
     check(args.root, args),
-    "Turn each rule into a check (type, lint, test) and delete the text. Keep only judgment calls, in the rule table. To keep a file on purpose, add its path to prose.allow in kagent.json."
+    "Turn each rule into a check (type, lint, test) and delete the text. Keep only judgment calls, in the rule table. To keep a file on purpose, add its path to prose.allow in kstack.json."
   )
 }

@@ -38,7 +38,7 @@ test("missingLines finds a lost line, also when a copy of it stays", () => {
 })
 
 test("the command moves the text, refuses to overwrite, and checks the result", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kagent-split-"))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kstack-split-"))
   const run = (args, input) => spawnSync("node", [SCRIPT, ...args], { cwd: dir, input, encoding: "utf8" })
   fs.writeFileSync(path.join(dir, "old.md"), DOC)
   fs.writeFileSync(path.join(dir, "AGENTS.md"), DOC)
@@ -60,7 +60,7 @@ test("a plain HTML comment stays inside its section", () => {
 })
 
 test("the command refuses two names for one file, and a path outside the repo", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kagent-split-"))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kstack-split-"))
   fs.writeFileSync(path.join(dir, "AGENTS.md"), DOC)
   const plans = [
     { "docs/a.md": ["## Billing"], "./docs/a.md": ["## Logs"] },

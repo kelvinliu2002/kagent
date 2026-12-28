@@ -3,11 +3,11 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import { isMain } from "../checks/lib.mjs"
+import { OLD_CONFIG, configName, isMain } from "../checks/lib.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = process.env.CLAUDE_PLUGIN_ROOT || path.resolve(HERE, "..")
-const DATA = process.env.CLAUDE_PLUGIN_DATA || path.join(os.tmpdir(), "kagent")
+const DATA = process.env.CLAUDE_PLUGIN_DATA || path.join(os.tmpdir(), "kstack")
 const MARKERS = path.join(DATA, "sessions")
 const MAX_DESC = 250
 const MAX_PRINT_DESC = 110
@@ -15,12 +15,13 @@ const MAX_SKILLS = 80
 const MARKER_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
 export const REASONS = {
-  first: "kagent skill check. This runs once, on the first prompt of the session.",
-  compact: "kagent skill check. The context was compacted, so check the current task again.",
-  print: "kagent skill check. Do this at the start of each new task.",
+  first: "kstack skill check. This runs once, on the first prompt of the session.",
+  compact: "kstack skill check. The context was compacted, so check the current task again.",
+  print: "kstack skill check. Do this at the start of each new task.",
 }
 
-const OLD_BLOCK = "The kagent-router block in CLAUDE.md or AGENTS.md is from another version. Ignore that block and follow this one.\n\n"
+const OLD_BLOCK = "The kstack-router or kagent-router block in CLAUDE.md or AGENTS.md is from another version. Ignore that block and follow this one.\n\n"
+const OLD_NAME = "This repo uses kagent, the old name of kstack. Read `kagent:k-...` as `kstack:k-...`. Its config file is `kagent.json`: use that file where a skill says `kstack.json`.\n\n"
 
 export function parseFrontmatter(text) {
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)
@@ -75,7 +76,7 @@ export function findSkills(dir, prefix) {
 export function findInitRoot(cwd) {
   let dir = path.resolve(cwd)
   while (true) {
-    if (fs.existsSync(path.join(dir, "kagent.json"))) return dir
+    if (configName(dir)) return dir
     if (fs.existsSync(path.join(dir, ".git"))) return null
     const parent = path.dirname(dir)
     if (parent === dir) return null
@@ -87,7 +88,7 @@ export function collectSkills(root, { personal = true } = {}) {
   const seen = new Set()
   const all = []
   const sources = [
-    [path.join(ROOT, "skills"), "kagent"],
+    [path.join(ROOT, "skills"), "kstack"],
     [path.join(root, ".claude", "skills"), ""],
     [path.join(root, ".agents", "skills"), ""],
     ...(personal ? [[path.join(os.homedir(), ".claude", "skills"), ""]] : []),
@@ -111,7 +112,7 @@ function displayPath(file, root) {
 
 function printedTag() {
   const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, ".claude-plugin", "plugin.json"), "utf8"))
-  return `<kagent-router version="${version}">`
+  return `<kstack-router version="${version}">`
 }
 
 export function buildContext(reason, root) {
@@ -127,7 +128,7 @@ export function buildContext(reason, root) {
       })
       .join("\n") || "- (none in this repo)"
   return template
-    .replace("<kagent-router>", (tag) => (reason === "print" ? printedTag() : tag))
+    .replace("<kstack-router>", (tag) => (reason === "print" ? printedTag() : tag))
     .replace("{{REASON}}", () => REASONS[reason])
     .replace("{{CORE}}", () => core)
     .replace("{{SKILLS}}", () => list)
@@ -166,7 +167,7 @@ export function handle(input) {
   if (!root) return null
   const loaded = loadedAgentFiles(root)
   if (loaded.includes(printedTag())) return null
-  const note = loaded.includes("<kagent-router") ? OLD_BLOCK : ""
+  const note = (configName(root) === OLD_CONFIG ? OLD_NAME : "") + (/<(kstack|kagent)-router/.test(loaded) ? OLD_BLOCK : "")
   const marker = markerFor(input.session_id)
   fs.mkdirSync(MARKERS, { recursive: true })
 

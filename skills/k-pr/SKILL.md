@@ -6,7 +6,7 @@ description: ALWAYS use when the user asks to open, ship, land or merge a PR, or
 # k-pr
 
 1. If on the default branch, create a branch.
-2. Run the repo's check command (`kagent.json` `check`). Fix until it passes.
+2. Run the repo's check command (`check` in `kstack.json`, or in `kagent.json` in an older repo). Fix until it passes.
 3. Commit in small, ordered commits. Push.
 4. Use the open PR of this branch. If there is none, open one. Title: imperative, under 70 characters, the repo's commit style. Body: why, what changed, how it was verified, and the k-proof captures. If the change runs and has no captures yet, run k-proof. Use the repo's PR template if it has one.
 5. Run k-review on the PR. Push the fixes.

@@ -1,5 +1,6 @@
 node_modules/
 .kagent-backup/
+.kstack-backup/
 .DS_Store
 .env*
 *.log

@@ -7,8 +7,8 @@ import { applyEdits, build } from "../directory/build.mjs"
 
 const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "directory")
 const onDisk = fs
-  .readdirSync(path.join(DIR, "kagent"), { recursive: true })
-  .map((file) => path.join("kagent", file))
+  .readdirSync(path.join(DIR, "kstack"), { recursive: true })
+  .map((file) => path.join("kstack", file))
   .filter((file) => !fs.statSync(path.join(DIR, file)).isDirectory())
   .map((file) => file.split(path.sep).join("/"))
 
@@ -26,7 +26,7 @@ function problems(file, data) {
       fence = !fence
       return
     }
-    if (/\b(npx|bunx|uvx|pipx|curl|wget)\b|\bgit clone\b|(pnpm|yarn) dlx|\b(npm|pnpm|pip|brew) (i|install|add)\b|<kagent>|\.mjs\b/.test(line)) out.push(`${at}: runs or names outside code`)
+    if (/\b(npx|bunx|uvx|pipx|curl|wget)\b|\bgit clone\b|(pnpm|yarn) dlx|\b(npm|pnpm|pip|brew) (i|install|add)\b|<kstack>|\.mjs\b/.test(line)) out.push(`${at}: runs or names outside code`)
     if (/~\/\.(claude|codex)|(past|earlier|other) chats/.test(line) && !file.endsWith("README.md")) out.push(`${at}: reads chat history`)
     if (/(^|[^`])@[\w-]/.test(line)) out.push(`${at}: @ without a backtick`)
     if (!fence && /^(\s{4,}\S|\s*([{}<$]|(import|export|const|let|function|npm|node|git|claude) ))/.test(line)) out.push(`${at}: code outside a fence`)
@@ -63,24 +63,24 @@ test("directory text has no step that acts unasked and no approval step", () => 
     for (const rule of [SKIPS_QUESTION, OUTWARD_STEP, ASKS_APPROVAL]) assert.doesNotMatch(text, rule, file)
   }
   const caps = {
-    "kagent/skills/k-review/SKILL.md": /at most 3 times/,
-    "kagent/skills/k-pr/SKILL.md": /at most 3 rounds/,
-    "kagent/skills/k-recall/SKILL.md": /at most 5 \(/,
-    "kagent/skills/k-init/SKILL.md": /subagents when it helps, at most 5/,
-    "kagent/agents/k-browser-e2e.md": /at most 30 steps/,
+    "kstack/skills/k-review/SKILL.md": /at most 3 times/,
+    "kstack/skills/k-pr/SKILL.md": /at most 3 rounds/,
+    "kstack/skills/k-recall/SKILL.md": /at most 5 \(/,
+    "kstack/skills/k-init/SKILL.md": /subagents when it helps, at most 5/,
+    "kstack/agents/k-browser-e2e.md": /at most 30 steps/,
   }
   for (const [file, cap] of Object.entries(caps)) assert.match(fs.readFileSync(path.join(DIR, file), "utf8"), cap, file)
-  assert.match(fs.readFileSync(path.join(DIR, "kagent/agents/k-reviewer.md"), "utf8"), /^tools: Read, Grep, Glob$/m)
+  assert.match(fs.readFileSync(path.join(DIR, "kstack/agents/k-reviewer.md"), "utf8"), /^tools: Read, Grep, Glob$/m)
 })
 
 test("each rule of the portal is caught", () => {
   for (const file of ["hooks/hooks.json", "a.mjs", "package.json", "nested/.claude-plugin/plugin.json", "skills/k-a/AGENTS.md", ".claude-plugin/marketplace.json"]) {
-    assert.notDeepEqual(problems(`kagent/${file}`, ""), [], file)
+    assert.notDeepEqual(problems(`kstack/${file}`, ""), [], file)
   }
-  for (const text of ["const a = 1", "    indented()", "Run `npx x`", "Run `npm install -g x`", "Read `<kagent>/core/CORE.md`", "Write @AGENTS.md", "  ```json\n  ```", "```text", "Read ~/.claude/projects"]) {
-    assert.notDeepEqual(problems("kagent/skills/k-a/SKILL.md", text), [], text)
+  for (const text of ["const a = 1", "    indented()", "Run `npx x`", "Run `npm install -g x`", "Read `<kstack>/core/CORE.md`", "Write @AGENTS.md", "  ```json\n  ```", "```text", "Read ~/.claude/projects"]) {
+    assert.notDeepEqual(problems("kstack/skills/k-a/SKILL.md", text), [], text)
   }
-  assert.deepEqual(problems("kagent/skills/k-a/SKILL.md", "Write `@AGENTS.md`.\n\n```json\n{}\n```\n"), [])
+  assert.deepEqual(problems("kstack/skills/k-a/SKILL.md", "Write `@AGENTS.md`.\n\n```json\n{}\n```\n"), [])
 })
 
 test("an edit that no longer matches the main file stops the build", () => {

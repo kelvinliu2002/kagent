@@ -1,17 +1,19 @@
-# kagent
+# kstack
 
 A universal agent base for Claude Code and Codex. Install it first in every repo. Project rules go on top.
 
 **North star: no agent phobia.** An agent does not stop for a human when the human would only prompt an agent to do the same thing.
 
-Status: v0.1.4. Tested with Claude Code. **Codex support is untested.**
+Status: v0.2.0. Tested with Claude Code. **Codex support is untested.**
 
 ## Install (Claude Code)
 
 ```bash
-claude plugin marketplace add kelvinliu2002/kagent
-claude plugin install kagent@kagent
+claude plugin marketplace add kelvinliu2002/kstack
+claude plugin install kstack@kstack
 ```
+
+If you have kagent, remove it first, or both run: `claude plugin uninstall kagent@kagent`, then `claude plugin marketplace remove kagent`.
 
 Automatic updates: merge this into `~/.claude/settings.json`. The desktop app turns automatic updates off, so it also needs the `env` line.
 
@@ -19,31 +21,31 @@ Automatic updates: merge this into `~/.claude/settings.json`. The desktop app tu
 {
   "env": { "FORCE_AUTOUPDATE_PLUGINS": "1" },
   "extraKnownMarketplaces": {
-    "kagent": { "source": { "source": "github", "repo": "kelvinliu2002/kagent" }, "autoUpdate": true }
+    "kstack": { "source": { "source": "github", "repo": "kelvinliu2002/kstack" }, "autoUpdate": true }
   }
 }
 ```
 
 Try a local copy for one session: `claude --plugin-dir <path to your clone>`.
 
-Then, in a repo, say "set up kagent". The hooks of the core plugin do nothing until k-init has run in that repo. The skills and agents are available in every repo where the plugin is enabled.
+Then, in a repo, say "set up kstack". The hooks of the core plugin do nothing until k-init has run in that repo. The skills and agents are available in every repo where the plugin is enabled.
 
 ## Install (Codex, untested)
 
 ```bash
-codex plugin marketplace add kelvinliu2002/kagent
+codex plugin marketplace add kelvinliu2002/kstack
 ```
 
-Nobody has tested kagent in Codex yet: not the install command, the manifest or the marketplace format. The Codex plugin has no hooks, so k-init writes the router text into `AGENTS.md` if the repo is used with Codex. That copy does not update by itself. After an update, replace it with the output of `node <path to kagent>/hooks/kagent-router.mjs --print <repo>`.
+Nobody has tested kstack in Codex yet: not the install command, the manifest or the marketplace format. The Codex plugin has no hooks, so k-init writes the router text into `AGENTS.md` if the repo is used with Codex. That copy does not update by itself. After an update, replace it with the output of `node <path to kstack>/hooks/kstack-router.mjs --print <repo>`.
 
 ## What is in it
 
 | Part | What it does |
 | --- | --- |
-| Router hook | After k-init, on the first prompt of a session (and after `/clear` or compaction), loads `core/CORE.md` and the skill list, so skills trigger without a command. Adds nothing when `CLAUDE.md` already loads this text from the same kagent version. |
-| Verify hook | When Claude stops with changed files, runs the repo's `check` command from `kagent.json`. On failure, Claude keeps working. |
-| k-init | Sets up a repo: reads the repo and its past chats, writes `kagent.json`, a short `AGENTS.md` and the rule table. Moves the sections of a large agent file, word for word, to `docs/agents/`, and tells the agent when to read each one. Changes agent files only. Then asks once if it must also install the checks, presets and CI. Backs up uncommitted edits. One revert undoes each part. |
-| k-maintain | Turns a stated rule or a repeated mistake into a check. Decides kagent PR or repo change. Installs the checks and presets below on request. |
+| Router hook | After k-init, on the first prompt of a session (and after `/clear` or compaction), loads `core/CORE.md` and the skill list, so skills trigger without a command. Adds nothing when `CLAUDE.md` already loads this text from the same kstack version. |
+| Verify hook | When Claude stops with changed files, runs the repo's `check` command from `kstack.json`. On failure, Claude keeps working. |
+| k-init | Sets up a repo: reads the repo and its past chats, writes `kstack.json`, a short `AGENTS.md` and the rule table. Moves the sections of a large agent file, word for word, to `docs/agents/`, and tells the agent when to read each one. Changes agent files only. Then asks once if it must also install the checks, presets and CI. Backs up uncommitted edits. One revert undoes each part. |
+| k-maintain | Turns a stated rule or a repeated mistake into a check. Decides kstack PR or repo change. Installs the checks and presets below on request. |
 | k-recall | Finds where you left off, from outside the current chat: past chats of the repo, PRs, issues, logs and git state. Gives a brief with the next move. |
 | k-catchup | Catches you up on the current chat: what changed since your last message, and what waits on you. |
 | k-own-words | Says your goal back in its own words, or restates its last message without jargon. Then keeps working. |
@@ -59,22 +61,24 @@ Nobody has tested kagent in Codex yet: not the install command, the manifest or 
 | no-prose | Fails on Markdown outside an allowlist, and on a `CLAUDE.md` or `AGENTS.md` over budget. |
 | presets | Strict TypeScript and ESLint configs. |
 
-kagent has no rules for one stack (Convex, Supabase and so on). Put those in the repo, or use the plugin of the vendor.
+kstack has no rules for one stack (Convex, Supabase and so on). Put those in the repo, or use the plugin of the vendor.
 
 k-recall, k-catchup and k-own-words are adapted from `recall`, `ketchup`, `in-your-own-words` and `bro` in [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT, see `LICENSE`).
 
-## What kagent runs
+## What kstack runs
 
 All hooks are plain Node scripts in this repo. They make no network calls.
 
-- **Router hook** (first prompt, `/clear`, compaction): looks for `kagent.json`, and reads `CLAUDE.md`, `AGENTS.md` and the name and description of the kagent, repo and personal (`~/.claude/skills`) skills. It keeps a small marker file for each session in the plugin data folder.
-- **Stop hook** (Claude stops with changed files): runs the `check` command from the repo's `kagent.json` in a shell. **That command comes from the repo.** Read `kagent.json` before you use kagent in a repo that you do not trust.
-- **k-init** (only when you ask): reads the messages you typed in past Claude Code and Codex chats for this repo, from the log files on your machine, to find your rules. No kagent script sends them anywhere. They become part of your Claude session, as any file that Claude reads. It also runs the lint, typecheck and test commands of the repo, commits its changes, and lands them with k-pr.
+- **Router hook** (first prompt, `/clear`, compaction): looks for `kstack.json`, and reads `CLAUDE.md`, `AGENTS.md` and the name and description of the kstack, repo and personal (`~/.claude/skills`) skills. It keeps a small marker file for each session in the plugin data folder.
+- **Stop hook** (Claude stops with changed files): runs the `check` command from the repo's `kstack.json` in a shell. **That command comes from the repo.** Read `kstack.json` before you use kstack in a repo that you do not trust.
+- **k-init** (only when you ask): reads the messages you typed in past Claude Code and Codex chats for this repo, from the log files on your machine, to find your rules. No kstack script sends them anywhere. They become part of your Claude session, as any file that Claude reads. It also runs the lint, typecheck and test commands of the repo, commits its changes, and lands them with k-pr.
 - **k-recall** (when you ask about earlier work, or name work that Claude does not know): reads the past Claude Code and Codex chats of this repo from the same log files, and PRs, issues, CI runs and other connected sources (tracker, chat, docs, error tracking). What it reads becomes part of your Claude session.
 - **k-proof** (when Claude fixes, builds or changes something that runs): captures the app of the repo or records command output. If there is a PR, it uploads the captures with `gh`. Files on a public PR are public.
 - **k-init, k-pr, k-ship, k-factory, k-maintain**: tell Claude to use your own `git`, `gh`, tracker and release commands. These can push, merge and deploy without a stop for your approval. Your Claude Code permission settings still apply.
 
-## kagent.json
+## kstack.json
+
+kstack was called kagent before 0.2.0. A repo that has a `kagent.json` works with no change. If both files exist, kstack reads only `kstack.json`.
 
 ```json
 {
@@ -92,10 +96,10 @@ All hooks are plain Node scripts in this repo. They make no network calls.
 ```bash
 npm run check            # tests, no-comments, no-prose
 npm run eval:triggers    # live trigger test, needs the claude CLI
-npm run build:directory  # writes directory/kagent
+npm run build:directory  # writes directory/kstack
 npm run bump 1.2.3       # sets the version in all manifests, then builds directory/
 ```
 
 Bump the version in every change: Claude Code does not update a plugin whose version is the same.
 
-`directory/kagent` is the text-only version for the Claude plugin directory. It has no hooks and no scripts. `directory/build.mjs` generates it from the main files. Do not edit it by hand.
+`directory/kstack` is the text-only version for the Claude plugin directory. It has no hooks and no scripts. `directory/build.mjs` generates it from the main files. Do not edit it by hand.

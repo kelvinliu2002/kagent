@@ -1,9 +1,9 @@
 {
-  "name": "kagent",
+  "name": "kstack",
   "owner": { "name": "kelvinliu2002" },
   "description": "A universal agent base for Claude Code.",
   "plugins": [
-    { "name": "kagent", "source": "./", "description": "Universal agent base: skill router, north star, core skills and checks." }
+    { "name": "kstack", "source": "./", "description": "Universal agent base: skill router, north star, core skills and checks." }
   ],
-  "renames": { "kagent-web": "kagent", "kagent-convex": null }
+  "renames": { "kagent": "kstack", "kagent-web": "kstack", "kagent-convex": null }
 }

@@ -1,4 +1,4 @@
-<kagent-router>
+<kstack-router>
 {{REASON}}
 
 {{CORE}}
@@ -15,4 +15,4 @@ Do not show the YES/NO checks in your reply unless the user asks for them.
 
 Skills:
 {{SKILLS}}
-</kagent-router>
+</kstack-router>

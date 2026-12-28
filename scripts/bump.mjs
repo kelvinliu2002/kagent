@@ -7,7 +7,7 @@ import { isMain } from "../checks/lib.mjs"
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 
-export const MANIFESTS = [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", "directory/kagent/.claude-plugin/plugin.json"]
+export const MANIFESTS = [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", "directory/kstack/.claude-plugin/plugin.json"]
 
 function replaceOnce(file, pattern, text) {
   const full = path.join(ROOT, file)

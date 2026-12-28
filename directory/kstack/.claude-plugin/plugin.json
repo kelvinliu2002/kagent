@@ -1,11 +1,11 @@
 {
-  "name": "kagent",
-  "version": "0.1.4",
+  "name": "kstack",
+  "version": "0.2.0",
   "description": "Universal agent base: skills for design, review, PRs, releases and project rules, and a setup skill that makes them trigger without a /command.",
   "author": {
     "name": "kelvinliu2002"
   },
-  "repository": "https://github.com/kelvinliu2002/kagent",
+  "repository": "https://github.com/kelvinliu2002/kstack",
   "license": "MIT",
-  "displayName": "kagent by kelvin"
+  "displayName": "kstack by kelvin"
 }

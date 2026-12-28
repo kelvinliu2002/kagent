@@ -3,7 +3,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { isMain } from "../checks/lib.mjs"
-import { REASONS, parseFrontmatter } from "../hooks/kagent-router.mjs"
+import { REASONS, parseFrontmatter } from "../hooks/kstack-router.mjs"
 import { CORE, DESCRIPTION, DISPLAY_NAME, EDITS, LEFT_OUT, ROUTER_APPENDIX } from "./edits.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -31,7 +31,7 @@ function buildPlugin() {
   const manifest = JSON.parse(read(".claude-plugin/plugin.json"))
   files[".claude-plugin/plugin.json"] = JSON.stringify({ ...manifest, displayName: DISPLAY_NAME, description: DESCRIPTION }, null, 2) + "\n"
   files[".claude-plugin/icon.png"] = fs.readFileSync(path.join(ROOT, ".claude-plugin/icon.png"))
-  files["README.md"] = read("directory/src/kagent/README.md")
+  files["README.md"] = read("directory/src/kstack/README.md")
   files.LICENSE = read("LICENSE")
   return files
 }
@@ -41,7 +41,7 @@ export function routerBlock(files) {
     .filter(([file]) => file.endsWith("/SKILL.md"))
     .map(([, text]) => parseFrontmatter(text))
     .filter((fm) => String(fm["disable-model-invocation"]).toLowerCase() !== "true")
-    .map((fm) => `- kagent:${fm.name}: ${fm.description}`)
+    .map((fm) => `- kstack:${fm.name}: ${fm.description}`)
   return read("core/ROUTER.md")
     .replace("{{REASON}}", () => REASONS.print)
     .replace("{{CORE}}", () => CORE)
@@ -53,14 +53,14 @@ export function build() {
   for (const file of [...Object.keys(EDITS), ...LEFT_OUT]) {
     if (!fs.existsSync(path.join(ROOT, file))) throw new Error(`directory/edits.mjs names a missing file: ${file}`)
   }
-  const kagent = buildPlugin()
-  kagent["skills/k-init/SKILL.md"] += `${ROUTER_APPENDIX}\n\`\`\`text\n${routerBlock(kagent)}\n\`\`\`\n`
-  return Object.fromEntries(Object.entries(kagent).map(([file, text]) => [`kagent/${file}`, Buffer.from(text)]))
+  const kstack = buildPlugin()
+  kstack["skills/k-init/SKILL.md"] += `${ROUTER_APPENDIX}\n\`\`\`text\n${routerBlock(kstack)}\n\`\`\`\n`
+  return Object.fromEntries(Object.entries(kstack).map(([file, text]) => [`kstack/${file}`, Buffer.from(text)]))
 }
 
 if (isMain(import.meta.url)) {
   const files = build()
-  fs.rmSync(path.join(HERE, "kagent"), { recursive: true, force: true })
+  fs.rmSync(path.join(HERE, "kstack"), { recursive: true, force: true })
   for (const [file, data] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(HERE, file)), { recursive: true })
     fs.writeFileSync(path.join(HERE, file), data)
