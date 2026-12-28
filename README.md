@@ -40,7 +40,7 @@ Nobody has tested kagent in Codex yet: not the install command, the manifest or 
 | k-own-words | Says your goal back in its own words, or restates its last message without jargon. Then keeps working. |
 | k-design | UI work without generic AI-looking design. |
 | k-proof | Before and after screenshots, video or command output, in the chat and the PR. |
-| k-review | Independent reviewer agent with fresh context, then fixes. Rejects a finding only after it ran the exact case. |
+| k-review | Independent reviewer agent with fresh context, then fixes. Each finding has a trigger, effect and proof. |
 | k-pr | Branch, check, PR, review, fix, merge. No human gate. |
 | k-ship | Release steps, smoke test, rollback. |
 | k-factory | Manual: a whole project from any tracker to merged PRs. |

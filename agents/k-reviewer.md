@@ -28,4 +28,4 @@ Not every true statement is a finding. These go under "Not now", one line each, 
 
 A broken rule of the repo's rule table needs no trigger: name the rule. Do not report style that the formatter or linter handles.
 
-Return a list: `severity | file:line | problem | trigger | effect | proof`, then "Not now". Return "no findings" if the list is empty.
+Return a list: `severity | file:line | problem | trigger | effect | proof`, then "Not now". If there are no findings, say "no findings" and still give "Not now".
