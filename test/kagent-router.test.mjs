@@ -178,7 +178,7 @@ test("the hook replaces a router block from another version", () => {
     fs.writeFileSync(path.join(env.project, "AGENTS.md"), `${tag}\n- old list\n</kagent-router>\n`)
     for (const out of [run(env, prompt(env, "s1")), run(env, start(env, "s1", "compact"))]) {
       assert.match(out.additionalContext, /- kagent:k-review:/, tag)
-      assert.match(out.additionalContext, /Ignore that block and follow this one/, tag)
+      assert.match(out.additionalContext, /^The kagent-router block .* Ignore that block and follow this one\./, tag)
     }
   }
 })

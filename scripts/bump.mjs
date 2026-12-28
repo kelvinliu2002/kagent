@@ -8,7 +8,10 @@ import { isMain } from "../checks/lib.mjs"
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 
 export function manifests(root) {
-  const packs = fs.readdirSync(path.join(root, "packs")).map((name) => `packs/${name}/.claude-plugin/plugin.json`)
+  const packs = fs
+    .readdirSync(path.join(root, "packs"), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => `packs/${entry.name}/.claude-plugin/plugin.json`)
   const directory = ["directory/kagent/.claude-plugin/plugin.json", "directory/kagent-web/.claude-plugin/plugin.json"]
   return [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ...packs, ...directory]
 }

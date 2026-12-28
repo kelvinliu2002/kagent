@@ -20,7 +20,7 @@ export const REASONS = {
   print: "kagent skill check. Do this at the start of each new task.",
 }
 
-const OLD_BLOCK = "\n\nThe kagent-router block in CLAUDE.md or AGENTS.md is from another version. Ignore that block and follow this one."
+const OLD_BLOCK = "The kagent-router block in CLAUDE.md or AGENTS.md is from another version. Ignore that block and follow this one.\n\n"
 
 export function parseFrontmatter(text) {
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)
@@ -177,7 +177,7 @@ export function handle(input) {
     }
     if (input.source === "compact") {
       fs.writeFileSync(marker, new Date().toISOString())
-      return { event, context: buildContext("compact", root) + note }
+      return { event, context: note + buildContext("compact", root) }
     }
     return null
   }
@@ -186,7 +186,7 @@ export function handle(input) {
     if (fs.existsSync(marker)) return null
     fs.writeFileSync(marker, new Date().toISOString())
     pruneOldMarkers()
-    return { event, context: buildContext("first", root) + note }
+    return { event, context: note + buildContext("first", root) }
   }
   return null
 }
