@@ -49,7 +49,7 @@ This plugin is only text. It has no hooks, scripts, servers or network calls of 
 - **k-pr, k-ship** use your own `git` and `gh`. k-ship only reads with them. When you ask for a PR, k-pr commits, sends the branch to your remote and opens the PR. It sends its later CI fixes to the same PR, at most 3 times. The skills have no merge, deploy or delete step. Your Claude permission settings apply to each command.
 - **k-review** starts the `k-reviewer` agent, which has only read tools, at most 3 times.
 - **k-browser-e2e** uses the browser tools that your Claude session already has, on the app that you name. It has no edit tools and no shell. It stops before a step that pays, sends a message, publishes, merges, deploys or deletes.
-- **k-init, k-review, k-pr, k-ship** run the `check` command from the repo's `kstack.json`, and k-init writes a line into `AGENTS.md` that tells later sessions to run it. That command comes from the repo. Read the file before you use kstack in a repo that you do not trust.
+- **k-init, k-review, k-pr, k-ship** run the `check` command from the repo's `kstack.json`, and k-init writes a line into `AGENTS.md` that tells later sessions to run it. That command comes from the repo. A repo from before the rename can have `kagent.json` in place of `kstack.json`: the skills then use that file. Read the file before you use kstack in a repo that you do not trust.
 
 ## Source
 

@@ -9,7 +9,7 @@ description: Set up kstack in this repo. Use only when the user asks to set up, 
 
 ## Part 1: agent files
 
-Change only `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.agents/`, `docs/agents/` and `kstack.json`. Do not change `package.json`, lint or TypeScript config, or CI.
+Change only `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.agents/`, `docs/agents/` and `kstack.json` (or `kagent.json`, see step 4). Do not change `package.json`, lint or TypeScript config, or CI.
 
 1. Read the repo: stack, package manager, scripts, CI, and the agent files (`CLAUDE.md`, `AGENTS.md`, `.claude/`, `.agents/`, `.cursor/`, `.github/copilot*`).
 2. Read past chats for this repo. Keep chat text on this machine. Never copy it into a file. Use one script that prints only the messages the user typed. Do not read whole transcripts.
@@ -30,7 +30,7 @@ Change only `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.agents/`, `docs/agents/` and
      "base": "<default branch>"
    }
    ```
-   If the repo has a `kagent.json` (the old name), do not make a second file: update that one and use it wherever this skill says `kstack.json`.
+   If the repo has a `kagent.json` (the old name) and no `kstack.json`, do not make a second file: update `kagent.json` and use it wherever this skill says `kstack.json`.
    `check` runs each time an agent stops with changed files. Use the lint, typecheck and test commands that the repo already has. Use the form that runs only affected tests when the test tool has one (vitest: `npx vitest run --changed <base>`, jest: `npx jest --changedSince=<base>`). Run it once. Do not run the full test suite when there is such a form. Time each part, with a limit of 2 minutes for all of them together. Leave out a part that does not fit, and name it in the report. If a part fails on the current code, remove that part and name it in the report. No commands: leave `check` out.
 5. Pick at most 5 new rules from the past chats: the ones the user repeated most.
 6. Write `AGENTS.md` with only: the commands, the rule table (`| Rule | Enforced by |`, with `judgment` when no check exists), and, only if the repo is also used with agents without hooks (it has `.codex/` or `.agents/`, or past Codex chats), the output of `node <kstack>/hooks/kstack-router.mjs --print <repo>` between `<!-- kstack -->` lines. If not, remove an old kstack or kagent block: in Claude Code the hook supplies this text and keeps it current. Keep each rule and fact from the old agent files, in short form, unless it is wrong or repeated. Make `CLAUDE.md` one line: `@AGENTS.md`.

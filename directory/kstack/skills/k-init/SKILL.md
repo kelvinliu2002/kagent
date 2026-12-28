@@ -9,7 +9,7 @@ Part 1 always runs. Part 2 runs only if the user chooses it. All work stays on a
 
 ## Part 1: agent files
 
-Change only `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.agents/`, `docs/agents/` and `kstack.json`. Do not change `package.json`, lint or TypeScript config, or CI.
+Change only `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.agents/`, `docs/agents/` and `kstack.json` (or `kagent.json`, see step 4). Do not change `package.json`, lint or TypeScript config, or CI.
 
 1. Read the repo: stack, package manager, scripts, CI, and the agent files (`CLAUDE.md`, `AGENTS.md`, `.claude/`, `.agents/`, `.cursor/`, `.github/copilot*`).
 2. Find the rules that people repeat: read `git log`, reverts and PR review comments. Do not read chat logs. Look for stated conventions ("we always", "don't", "use X, not Y") and repeated corrections. No git repo: use only the rules in the old agent files.
@@ -19,7 +19,7 @@ Change only `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.agents/`, `docs/agents/` and
    - Then commit the listed files as they are ("Save edits before kstack init"), so that a revert of init keeps those edits. Leave all other uncommitted work alone.
    - No git repo: skip the branch and all commits.
 4. Write `kstack.json` at the repo root: `{ "version": 1, "check": "<the repo's own commands, joined with &&>", "base": "<default branch>" }`.
-   If the repo has a `kagent.json` (the old name), do not make a second file: update that one and use it wherever this skill says `kstack.json`.
+   If the repo has a `kagent.json` (the old name) and no `kstack.json`, do not make a second file: update `kagent.json` and use it wherever this skill says `kstack.json`.
    k-review, k-pr and k-ship run `check`. Use the lint, typecheck and test commands that the repo already has. Use the form that runs only affected tests when the test tool has one (vitest: `vitest run --changed <base>`, jest: `jest --changedSince=<base>`), through the repo's package manager. Run it once. Do not run the full test suite when there is such a form. Time each part, with a limit of 2 minutes for all of them together. Leave out a part that does not fit, and name it in the report. If a part fails on the current code, remove that part and name it in the report. No commands: leave `check` out.
 5. Pick at most 5 new rules from step 2: the ones that people repeated most.
 6. Write `AGENTS.md` with only: the commands, the rule table (`| Rule | Enforced by |`, with `judgment` when no check exists), one line "Run the `check` command in `kstack.json` before you say that a change is done." if `kstack.json` has a `check`, and the router block from the end of this file between `<!-- kstack -->` lines, in place of an old kstack or kagent block. Keep each rule and fact from the old agent files, in short form. Write a repeated rule once. If a rule looks wrong, keep it and name it in the report. Make `CLAUDE.md` one line: `@AGENTS.md`.

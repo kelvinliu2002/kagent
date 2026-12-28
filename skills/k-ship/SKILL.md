@@ -11,5 +11,5 @@ description: ALWAYS use when the user asks to release, deploy, ship to productio
 4. Run the post-deploy steps (migrations, cache, flags).
 5. Smoke test production: the main user path, logs and errors for 5 minutes.
 6. If the smoke test fails, roll back with the repo's rollback step, then fix with k-pr.
-7. If the steps were not in `kstack.json`, write the steps you used to `kstack.json` `release` as a list of commands.
+7. If the steps were not in the config file of step 1, write the steps you used to its `release` as a list of commands. If the repo has neither file, create `kstack.json`.
 8. Report: what shipped, the checks that passed, and the links.
