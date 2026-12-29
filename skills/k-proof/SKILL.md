@@ -13,10 +13,10 @@ The human must see that it works from your report, without running it. Show the 
    - Steps, motion or timing (a flow, a double click, a loading state): a video of 30 seconds or less, plus a screenshot of its result.
    - Nothing to see (an API, a job, a library, a command): the command and its real output, as text. Never a picture of text.
 3. Break the code to test each test that you added or changed. A test that cannot fail proves nothing.
-   - Bug fix: run the new test on the old code. Else break the exact thing it guards: flip the condition, move the boundary, change the returned value. One break for each behavior.
+   - The test that reproduces a bug: put the old line back. Each other test: break the behavior that its name claims (flip the condition, move the boundary, change the returned value). A test for behavior that did not change passes on the old code, and that is correct.
    - Run only the related tests. The test must fail on its own assertion, not on an import or syntax error.
-   - Undo the break with the reverse edit. `git checkout` also deletes your uncommitted work. Run the test again: it passes.
-   - The test passes on broken code: fix it or delete it. Do not keep it.
+   - Undo the break with the reverse edit, never with `git checkout`, `restore` or `stash`: they also remove your uncommitted work. Run the test again: it passes.
+   - The test passes when the behavior that it claims is broken: fix it or delete it. Do not keep it.
    - Report one line for each: "`rejects an expired coupon`: `>=` to `>` -> fails."
    - The repo has a mutation tool (Stryker, mutmut, cargo-mutants, PIT): run it on the changed files only. Do not add one.
 4. Capture the real app, started the way this repo starts it, on a test backend with test data: no real people, keys or customer records. Fake each service that would charge or send for real. Capture only the app, never the desktop. Save the files in a new temp folder (`mktemp -d`), because other agents can run at the same time. The examples below call it `/tmp/proof`.

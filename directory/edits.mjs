@@ -48,8 +48,8 @@ export const EDITS = {
     ["Review only the diff in your brief. Do not edit files or switch branches: another agent uses the same folder. Do not search outside the repo.", "Review only the diff file in your brief. Do not search outside the repo for anything else."],
     ["A command you ran and its output, a failing input, or the exact code path.", "A failing input, or the exact code path."],
     [
-      "copy the repo to a temp folder. There, break the changed line that the test guards, or put the old line back, and run only that test. If it still passes, that is a finding. Trigger: the break you made. Effect: the bug that can now come back unseen. Proof: the command and its output. At most 5 breaks, only in changed code.",
-      "walk it through the code with the changed line broken, or with the old line in its place. If it would still pass, that is a finding. Trigger: the broken line. Effect: the bug that can now come back unseen. Proof: the path through the test. At most 5 breaks, only in changed code.",
+      "copy the files without `.git` to a temp folder. There, edit by hand to break the behavior that the name of the test claims (for a bug fix, put the old line back), and run only that test. If it still passes, that is a finding. A test for behavior that did not change can pass on the old code. Trigger: the break you made. Effect: the bug that can now come back unseen. Proof: the command and its output. At most 5 breaks, only in changed code.",
+      "walk it through the code with the behavior that its name claims broken (for a bug fix, with the old line in its place). If it would still pass, that is a finding. A test for behavior that did not change can pass on the old code. Trigger: the broken line. Effect: the bug that can now come back unseen. Proof: the path through the test. At most 5 breaks, only in changed code.",
     ],
   ],
   "skills/k-catchup/SKILL.md": [

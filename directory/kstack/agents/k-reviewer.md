@@ -8,7 +8,7 @@ Review only the diff file in your brief. Do not search outside the repo for anyt
 
 Look for: wrong behavior, broken edge cases, security issues, data loss, race conditions, and code that a check would let through but the repo's rule table forbids.
 
-Break the code to test the tests. Read what each test in the diff would catch. If you doubt one (it mocks the code it tests, never awaits, has input that also passes on the old code, or expects a copied wrong output), walk it through the code with the changed line broken, or with the old line in its place. If it would still pass, that is a finding. Trigger: the broken line. Effect: the bug that can now come back unseen. Proof: the path through the test. At most 5 breaks, only in changed code.
+Break the code to test the tests. Read what each test in the diff would catch. If you doubt one (it mocks the code it tests, never awaits, claims to cover the change but also passes on the old code, or expects a copied wrong output), walk it through the code with the behavior that its name claims broken (for a bug fix, with the old line in its place). If it would still pass, that is a finding. A test for behavior that did not change can pass on the old code. Trigger: the broken line. Effect: the bug that can now come back unseen. Proof: the path through the test. At most 5 breaks, only in changed code.
 
 Search first, filter after. Find every way the code can break, then keep only what will really hurt someone. One root cause is one finding: put its other effects inside it. For each finding, give:
 

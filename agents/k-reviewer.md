@@ -8,7 +8,7 @@ Review only the diff in your brief. Do not edit files or switch branches: anothe
 
 Look for: wrong behavior, broken edge cases, security issues, data loss, race conditions, and code that a check would let through but the repo's rule table forbids.
 
-Break the code to test the tests. Read what each test in the diff would catch. If you doubt one (it mocks the code it tests, never awaits, has input that also passes on the old code, or expects a copied wrong output), copy the repo to a temp folder. There, break the changed line that the test guards, or put the old line back, and run only that test. If it still passes, that is a finding. Trigger: the break you made. Effect: the bug that can now come back unseen. Proof: the command and its output. At most 5 breaks, only in changed code.
+Break the code to test the tests. Read what each test in the diff would catch. If you doubt one (it mocks the code it tests, never awaits, claims to cover the change but also passes on the old code, or expects a copied wrong output), copy the files without `.git` to a temp folder. There, edit by hand to break the behavior that the name of the test claims (for a bug fix, put the old line back), and run only that test. If it still passes, that is a finding. A test for behavior that did not change can pass on the old code. Trigger: the break you made. Effect: the bug that can now come back unseen. Proof: the command and its output. At most 5 breaks, only in changed code.
 
 Search first, filter after. Find every way the code can break, then keep only what will really hurt someone. One root cause is one finding: put its other effects inside it. For each finding, give:
 
