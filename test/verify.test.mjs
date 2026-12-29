@@ -2,18 +2,11 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import fs from "node:fs"
-import os from "node:os"
 import path from "node:path"
 import { verify } from "../hooks/kstack-verify.mjs"
+import { gitRepo } from "./helpers.mjs"
 
-function repo(check) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kstack-ver-"))
-  execFileSync("git", ["init", "-q"], { cwd: dir })
-  if (check !== undefined) fs.writeFileSync(path.join(dir, "kstack.json"), JSON.stringify({ check }))
-  execFileSync("git", ["add", "-A"], { cwd: dir })
-  execFileSync("git", ["-c", "user.email=t@e.c", "-c", "user.name=t", "commit", "-qm", "i", "--allow-empty"], { cwd: dir })
-  return dir
-}
+const repo = (check) => gitRepo(check === undefined ? {} : { "kstack.json": JSON.stringify({ check }) }).dir
 
 test("clean tree skips the check", () => {
   assert.equal(verify({ cwd: repo("exit 1") }), null)

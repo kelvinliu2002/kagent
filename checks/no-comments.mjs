@@ -34,7 +34,7 @@ export const DEFAULT_ALLOW = [
   "#\\[allow\\(",
 ]
 
-export const DEFAULT_IGNORE = ["**/node_modules/**", "**/dist/**", "**/build/**", "**/vendor/**", "**/*.min.js", "**/_generated/**", "**/*.generated.*", "**/*.d.ts"]
+const DEFAULT_IGNORE = ["**/node_modules/**", "**/dist/**", "**/build/**", "**/vendor/**", "**/*.min.js", "**/_generated/**", "**/*.generated.*", "**/*.d.ts"]
 
 function regexAllowed(text, i) {
   if (text[i - 1] === "<" || text[i + 1] === ">") return false

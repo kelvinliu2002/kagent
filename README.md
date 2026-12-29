@@ -4,7 +4,7 @@ A universal agent base for Claude Code and Codex. Install it first in every repo
 
 **North star: no agent phobia.** An agent does not stop for a human when the human would only prompt an agent to do the same thing.
 
-Status: v0.2.1. Tested with Claude Code. **Codex support is untested.**
+Status: v0.2.2. Tested with Claude Code. **Codex support is untested.**
 
 ## Install (Claude Code)
 

@@ -4,6 +4,7 @@ import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { OLD_CONFIG, configName, isMain } from "../checks/lib.mjs"
+import { findInitRoot, readHookInput } from "./lib.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = process.env.CLAUDE_PLUGIN_ROOT || path.resolve(HERE, "..")
@@ -47,7 +48,7 @@ function shorten(s, max = MAX_DESC) {
   return one.length > max ? one.slice(0, max - 1) + "…" : one
 }
 
-export function findSkills(dir, prefix) {
+function findSkills(dir, prefix) {
   let entries
   try {
     entries = fs.readdirSync(dir, { withFileTypes: true })
@@ -73,18 +74,7 @@ export function findSkills(dir, prefix) {
   return skills.sort((a, b) => a.name.localeCompare(b.name))
 }
 
-export function findInitRoot(cwd) {
-  let dir = path.resolve(cwd)
-  while (true) {
-    if (configName(dir)) return dir
-    if (fs.existsSync(path.join(dir, ".git"))) return null
-    const parent = path.dirname(dir)
-    if (parent === dir) return null
-    dir = parent
-  }
-}
-
-export function collectSkills(root, { personal = true } = {}) {
+function collectSkills(root, { personal = true } = {}) {
   const seen = new Set()
   const all = []
   const sources = [
@@ -116,19 +106,20 @@ function printedTag() {
 }
 
 export function buildContext(reason, root) {
+  const printed = reason === "print"
   const template = fs.readFileSync(path.join(ROOT, "core", "ROUTER.md"), "utf8")
   const core = fs.readFileSync(path.join(ROOT, "core", "CORE.md"), "utf8").trim()
   const list =
-    collectSkills(root, { personal: reason !== "print" })
+    collectSkills(root, { personal: !printed })
       .map((s) => {
         const own = s.name.includes(":")
-        const where = reason === "print" && own ? "" : ` (${displayPath(s.file, root)})`
-        const description = reason === "print" && !own ? shorten(s.description, MAX_PRINT_DESC) : s.description
+        const where = printed && own ? "" : ` (${displayPath(s.file, root)})`
+        const description = printed && !own ? shorten(s.description, MAX_PRINT_DESC) : s.description
         return `- ${s.name}: ${description}${where}`
       })
       .join("\n") || "- (none in this repo)"
   return template
-    .replace("<kstack-router>", (tag) => (reason === "print" ? printedTag() : tag))
+    .replace("<kstack-router>", (tag) => (printed ? printedTag() : tag))
     .replace("{{REASON}}", () => REASONS[reason])
     .replace("{{CORE}}", () => core)
     .replace("{{SKILLS}}", () => list)
@@ -161,7 +152,7 @@ function loadedAgentFiles(root) {
   return /^@(\.\/)?AGENTS\.md\s*$/m.test(claude) ? claude + read("AGENTS.md") : claude
 }
 
-export function handle(input) {
+function handle(input) {
   const event = input.hook_event_name
   const root = findInitRoot(input.cwd || process.cwd())
   if (!root) return null
@@ -197,9 +188,7 @@ async function main() {
     process.stdout.write(buildContext("print", path.resolve(process.argv[process.argv.indexOf("--print") + 1] || ".")) + "\n")
     return
   }
-  let raw = ""
-  for await (const chunk of process.stdin) raw += chunk
-  const result = handle(JSON.parse(raw))
+  const result = handle(await readHookInput())
   if (result?.context) {
     process.stdout.write(
       JSON.stringify({ hookSpecificOutput: { hookEventName: result.event, additionalContext: result.context } })

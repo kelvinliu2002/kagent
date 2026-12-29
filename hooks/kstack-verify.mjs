@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { execSync, spawnSync } from "node:child_process"
-import { findInitRoot } from "./kstack-router.mjs"
 import { isMain, loadConfig } from "../checks/lib.mjs"
+import { findInitRoot, readHookInput } from "./lib.mjs"
 
 const MAX_LINES = 60
 const TIMEOUT_MS = 540000
@@ -34,9 +34,7 @@ export function verify(input) {
 }
 
 async function main() {
-  let raw = ""
-  for await (const chunk of process.stdin) raw += chunk
-  const message = verify(JSON.parse(raw))
+  const message = verify(await readHookInput())
   if (message) {
     process.stderr.write(message + "\n")
     process.exitCode = 2

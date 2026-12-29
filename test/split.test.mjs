@@ -1,13 +1,12 @@
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import fs from "node:fs"
-import os from "node:os"
 import path from "node:path"
 import { test } from "node:test"
-import { fileURLToPath } from "node:url"
 import { missingLines, split } from "../skills/k-init/split.mjs"
+import { ROOT, tempDir } from "./helpers.mjs"
 
-const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../skills/k-init/split.mjs")
+const SCRIPT = path.join(ROOT, "skills/k-init/split.mjs")
 const DOC = [
   "# Guide", "", "Intro.", "", "## Billing", "- Never X", "", "### Rules", "- Seats", "",
   "## Commands", "```bash", "# not a heading", "run", "```", "",
@@ -38,7 +37,7 @@ test("missingLines finds a lost line, also when a copy of it stays", () => {
 })
 
 test("the command moves the text, refuses to overwrite, and checks the result", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kstack-split-"))
+  const dir = tempDir()
   const run = (args, input) => spawnSync("node", [SCRIPT, ...args], { cwd: dir, input, encoding: "utf8" })
   fs.writeFileSync(path.join(dir, "old.md"), DOC)
   fs.writeFileSync(path.join(dir, "AGENTS.md"), DOC)
@@ -51,7 +50,6 @@ test("the command moves the text, refuses to overwrite, and checks the result", 
   fs.writeFileSync(path.join(dir, "AGENTS.md"), DOC)
   assert.equal(run(["move", "AGENTS.md"], plan).status, 1)
   assert.equal(fs.readFileSync(path.join(dir, "AGENTS.md"), "utf8"), DOC)
-  fs.rmSync(dir, { recursive: true })
 })
 
 test("a plain HTML comment stays inside its section", () => {
@@ -60,7 +58,7 @@ test("a plain HTML comment stays inside its section", () => {
 })
 
 test("the command refuses two names for one file, and a path outside the repo", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kstack-split-"))
+  const dir = tempDir()
   fs.writeFileSync(path.join(dir, "AGENTS.md"), DOC)
   const plans = [
     { "docs/a.md": ["## Billing"], "./docs/a.md": ["## Logs"] },
@@ -72,7 +70,6 @@ test("the command refuses two names for one file, and a path outside the repo", 
     assert.equal(fs.readFileSync(path.join(dir, "AGENTS.md"), "utf8"), DOC)
     assert.deepEqual(fs.readdirSync(dir), ["AGENTS.md"])
   }
-  fs.rmSync(dir, { recursive: true })
 })
 
 test("a tool block stays whole with a closing tag, and text after its end marker stays out of the section", () => {

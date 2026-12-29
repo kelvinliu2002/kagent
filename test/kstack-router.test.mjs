@@ -2,28 +2,25 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import fs from "node:fs"
-import os from "node:os"
 import path from "node:path"
-import { fileURLToPath } from "node:url"
+import { ROOT, tempDir, writeFiles } from "./helpers.mjs"
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const HOOK = path.join(ROOT, "hooks", "kstack-router.mjs")
 
+const skillFile = (frontmatter) => `---\n${frontmatter}\n---\n`
+
 function setup() {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "kstack-test-"))
+  const tmp = tempDir()
   const project = path.join(tmp, "project")
-  const skill = (name, fm) => {
-    const dir = path.join(project, ".claude", "skills", name)
-    fs.mkdirSync(dir, { recursive: true })
-    fs.writeFileSync(path.join(dir, "SKILL.md"), `---\n${fm}\n---\n\n# ${name}\n`)
-  }
-  skill("deploy", "name: deploy\ndescription: ALWAYS use when the user says ship or deploy.")
-  skill("folded", "name: folded\ndescription:\n  Plans schema migrations.\n  Use for backfills.")
-  skill("manual", "name: manual\ndescription: Only by hand.\ndisable-model-invocation: true")
-  fs.writeFileSync(path.join(project, "kstack.json"), "{}\n")
   const home = path.join(tmp, "home")
+  writeFiles(project, {
+    "kstack.json": "{}\n",
+    ".claude/skills/deploy/SKILL.md": skillFile("name: deploy\ndescription: ALWAYS use when the user says ship or deploy."),
+    ".claude/skills/folded/SKILL.md": skillFile("name: folded\ndescription:\n  Plans schema migrations.\n  Use for backfills."),
+    ".claude/skills/manual/SKILL.md": skillFile("name: manual\ndescription: Only by hand.\ndisable-model-invocation: true"),
+  })
   fs.mkdirSync(home)
-  return { tmp, project, home, data: path.join(tmp, "data") }
+  return { project, home, data: path.join(tmp, "data") }
 }
 
 function run(env, input) {
@@ -34,6 +31,10 @@ function run(env, input) {
   })
   assert.equal(r.status, 0)
   return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput : null
+}
+
+function print(env) {
+  return spawnSync("node", [HOOK, "--print", env.project], { env: { ...process.env, HOME: env.home, CLAUDE_PLUGIN_ROOT: ROOT }, encoding: "utf8" }).stdout
 }
 
 const prompt = (env, sid) => ({ hook_event_name: "UserPromptSubmit", session_id: sid, cwd: env.project, prompt: "deploy it" })
@@ -98,11 +99,6 @@ test("a repo with no own skills gets the north star and the kstack skills", () =
   assert.doesNotMatch(out.additionalContext, /k-factory/)
 })
 
-test("the router text carries the north star", () => {
-  const env = setup()
-  assert.match(run(env, prompt(env, "s1")).additionalContext, /North star: no agent phobia/)
-})
-
 test("before init the hook adds nothing, even the north star", () => {
   const env = setup()
   fs.rmSync(path.join(env.project, "kstack.json"))
@@ -133,36 +129,26 @@ test("bad input never blocks", () => {
 
 test("personal skills reach the hook but not the text printed for AGENTS.md", () => {
   const env = setup()
-  const dir = path.join(env.home, ".claude", "skills", "private-one")
-  fs.mkdirSync(dir, { recursive: true })
-  fs.writeFileSync(path.join(dir, "SKILL.md"), "---\nname: private-one\ndescription: Personal.\n---\n")
+  writeFiles(env.home, { ".claude/skills/private-one/SKILL.md": skillFile("name: private-one\ndescription: Personal.") })
   assert.match(run(env, prompt(env, "s1")).additionalContext, /private-one/)
-  const printed = spawnSync("node", [HOOK, "--print", env.project], {
-    env: { ...process.env, HOME: env.home, CLAUDE_PLUGIN_ROOT: ROOT },
-    encoding: "utf8",
-  }).stdout
+  const printed = print(env)
   assert.match(printed, /- deploy:/)
   assert.doesNotMatch(printed, /private-one/)
 })
 
 test("the text printed for AGENTS.md shortens the descriptions of repo skills only", () => {
   const env = setup()
-  const dir = path.join(env.project, ".claude", "skills", "long-one")
-  fs.mkdirSync(dir, { recursive: true })
-  fs.writeFileSync(path.join(dir, "SKILL.md"), `---\nname: long-one\ndescription: ${"word ".repeat(40)}end.\n---\n`)
-  const printed = spawnSync("node", [HOOK, "--print", env.project], {
-    env: { ...process.env, HOME: env.home, CLAUDE_PLUGIN_ROOT: ROOT },
-    encoding: "utf8",
-  }).stdout
+  writeFiles(env.project, { ".claude/skills/long-one/SKILL.md": skillFile(`name: long-one\ndescription: ${"word ".repeat(40)}end.`) })
+  const printed = print(env)
   assert.equal(printed.match(/- long-one: (.*) \(/)[1].length, 110)
   assert.match(printed, /- kstack:k-review: .*Do not read the diff before you load this\./)
   assert.match(run(env, prompt(env, "s1")).additionalContext, /- long-one: .*end\./)
 })
 
 test("the hook adds nothing when CLAUDE.md already loads the router of this version", () => {
-  const block = spawnSync("node", [HOOK, "--print", ROOT], { env: { ...process.env, CLAUDE_PLUGIN_ROOT: ROOT }, encoding: "utf8" }).stdout
+  const block = print(setup())
   const write = (env, files) => {
-    for (const [f, text] of Object.entries(files)) fs.writeFileSync(path.join(env.project, f), text)
+    writeFiles(env.project, files)
     return [run(env, prompt(env, "s1")), run(env, start(env, "s1", "compact"))]
   }
   assert.deepEqual(write(setup(), { "CLAUDE.md": "@AGENTS.md\n", "AGENTS.md": block }), [null, null])
@@ -174,8 +160,7 @@ test("the hook adds nothing when CLAUDE.md already loads the router of this vers
 test("the hook replaces a router block from another version", () => {
   for (const tag of ["<kstack-router>", '<kstack-router version="0.0.1">', "<kagent-router>", '<kagent-router version="0.1.4">']) {
     const env = setup()
-    fs.writeFileSync(path.join(env.project, "CLAUDE.md"), "@AGENTS.md\n")
-    fs.writeFileSync(path.join(env.project, "AGENTS.md"), `${tag}\n- old list\n</kstack-router>\n`)
+    writeFiles(env.project, { "CLAUDE.md": "@AGENTS.md\n", "AGENTS.md": `${tag}\n- old list\n</kstack-router>\n` })
     for (const out of [run(env, prompt(env, "s1")), run(env, start(env, "s1", "compact"))]) {
       assert.match(out.additionalContext, /- kstack:k-review:/, tag)
       assert.match(out.additionalContext, /^The kstack-router or kagent-router block .* Ignore that block and follow this one\./, tag)
@@ -196,9 +181,7 @@ test("a repo with the old config name works and learns the new skill names", () 
 
 test("replacement patterns in a skill description stay as text", () => {
   const env = setup()
-  const dir = path.join(env.project, ".claude", "skills", "price")
-  fs.mkdirSync(dir, { recursive: true })
-  fs.writeFileSync(path.join(dir, "SKILL.md"), "---\nname: price\ndescription: Use for $& or $` text.\n---\n")
+  writeFiles(env.project, { ".claude/skills/price/SKILL.md": skillFile("name: price\ndescription: Use for $& or $` text.") })
   const text = run(env, prompt(env, "s1")).additionalContext
   assert.match(text, /- price: Use for \$& or \$` text\./)
   assert.equal(text.match(/<kstack-router>/g).length, 1)

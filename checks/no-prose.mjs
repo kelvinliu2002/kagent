@@ -4,7 +4,7 @@ import path from "node:path"
 import { changedFiles, configName, isMain, loadConfig, matchesAny, parseArgs, report, trackedFiles } from "./lib.mjs"
 
 export const DEFAULT_ALLOW = ["README.md", "CLAUDE.md", "AGENTS.md", "LICENSE.md", "CHANGELOG.md", "**/SKILL.md", ".claude/**", ".agents/**", ".github/**", "docs/agents/**"]
-export const DEFAULT_BUDGET = { "CLAUDE.md": 4000, "AGENTS.md": 4000 }
+const DEFAULT_BUDGET = { "CLAUDE.md": 4000, "AGENTS.md": 4000 }
 
 export function check(root, args) {
   const cfg = loadConfig(root).prose || {}

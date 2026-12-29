@@ -2,10 +2,10 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import fs from "node:fs"
 import path from "node:path"
-import { fileURLToPath } from "node:url"
 import { applyEdits, build } from "../directory/build.mjs"
+import { ROOT } from "./helpers.mjs"
 
-const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "directory")
+const DIR = path.join(ROOT, "directory")
 const onDisk = fs
   .readdirSync(path.join(DIR, "kstack"), { recursive: true })
   .map((file) => path.join("kstack", file))

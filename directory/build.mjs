@@ -36,7 +36,7 @@ function buildPlugin() {
   return files
 }
 
-export function routerBlock(files) {
+function routerBlock(files) {
   const skills = Object.entries(files)
     .filter(([file]) => file.endsWith("/SKILL.md"))
     .map(([, text]) => parseFrontmatter(text))
