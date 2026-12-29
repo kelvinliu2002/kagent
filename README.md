@@ -4,7 +4,7 @@ A universal agent base for Claude Code and Codex. Install it first in every repo
 
 **North star: no agent phobia.** An agent does not stop for a human when the human would only prompt an agent to do the same thing.
 
-Status: v0.2.0. Tested with Claude Code. **Codex support is untested.**
+Status: v0.2.1. Tested with Claude Code. **Codex support is untested.**
 
 ## Install (Claude Code)
 
@@ -51,8 +51,8 @@ Nobody has tested kstack in Codex yet: not the install command, the manifest or 
 | k-own-words | Says your goal back in its own words, or restates its last message without jargon. Then keeps working. |
 | k-design | UI work without generic AI-looking design. |
 | k-web-perf | Instant feedback, matching skeletons and optimistic updates in web UIs. |
-| k-proof | Before and after screenshots, video or command output, in the chat and the PR. |
-| k-review | Independent reviewer agent with fresh context, then fixes. Each finding has a trigger, effect and proof. |
+| k-proof | Before and after captures, in the chat and the PR. Proves that a new test can fail. |
+| k-review | Independent reviewer agent with fresh context, then fixes. Each finding has a trigger, effect and proof. Finds tests that prove nothing. |
 | k-browser-e2e | Agent: walks a user path in a real browser, reports each step with console and network errors. |
 | k-pr | Branch, check, PR, review, fix, merge. No human gate. |
 | k-ship | Release steps, smoke test, rollback. |

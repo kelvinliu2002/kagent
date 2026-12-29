@@ -15,7 +15,7 @@ A universal agent base: eleven skills, an independent code reviewer and a browse
 | k-own-words | Says your goal back in its own words, or restates its last message without jargon. Then keeps working. |
 | k-design | UI work without generic AI-looking design. |
 | k-web-perf | Instant feedback, skeletons that match the layout, and optimistic updates in web UIs. |
-| k-proof | Before and after screenshots, a short video or real command output, so that you can check the work without running it. |
+| k-proof | Before and after screenshots, a short video or real command output, so that you can check the work without running it. Breaks the code on purpose to prove that a new test can fail. |
 | k-review | Starts the independent `k-reviewer` agent, then fixes its findings. |
 | k-browser-e2e | Agent: walks a user path that you name in a real browser. Reports each step with console errors and failed network requests. |
 | k-pr | Branch, check, review, fix, then a PR that is ready to merge. |

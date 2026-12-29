@@ -1,6 +1,6 @@
 {
   "name": "kstack",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Universal agent base: guidelines, skills and a router that makes skills trigger without a /command.",
   "author": { "name": "kelvinliu2002" },
   "repository": "https://github.com/kelvinliu2002/kstack",
