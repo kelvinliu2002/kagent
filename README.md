@@ -51,7 +51,7 @@ Nobody has tested kstack in Codex yet: not the install command, the manifest or 
 | k-own-words | Says your goal back in its own words, or restates its last message without jargon. Then keeps working. |
 | k-design | UI without generic AI-looking design. |
 | k-web-perf | Instant feedback, matching skeletons and optimistic updates in web UIs. |
-| k-proof | Before and after captures, in the chat and the PR. Proves that changed tests can fail. |
+| k-proof | Before and after captures, in the chat and the PR. Proves that tests can fail. |
 | k-review | Independent reviewer agent with fresh context, then fixes. Each finding has a trigger, effect and proof. Finds tests that prove nothing. |
 | k-browser-e2e | Agent: walks a user path in a real browser, reports each step with console and network errors. |
 | k-pr | Branch, check, PR, review, bot comments, merge. No human gate. |
