@@ -88,7 +88,7 @@ export const EDITS = {
     ["clean that code too.", "name that code in the report."],
     [" Decides kstack PR or repo change.", " Picks the strongest fix for this repo."],
     ["- `name` starts with `k-` in kstack. Use only", "- Put them in `.claude/skills/<name>/SKILL.md`. Use only"],
-    ["- Add 3 prompts that must load the skill and 1 that must not to `evals/triggers.json` in kstack.\n", "- Test 3 prompts that must load the skill and 1 that must not.\n- Add a line for the skill to the `<kstack-router>` (or older `<kagent-router>`) block in `AGENTS.md` if there is one.\n"],
+    ["- Add 3 prompts that must load the skill and 1 that must not to `evals/triggers.json` in kstack: the tests need them.\n", "- Test 3 prompts that must load the skill and 1 that must not.\n- Add a line for the skill to the `<kstack-router>` (or older `<kagent-router>`) block in `AGENTS.md` if there is one.\n"],
     [
       /## Pick the target\n[\s\S]*?(?=## Report)/,
       "## Pick the target\n\nChange this repo: its checks, rule table or `.claude/skills/`. If the rule is right for most repos, say so in the report, so that the user can propose it to the kstack project.\n\n",

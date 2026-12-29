@@ -11,7 +11,7 @@ Use [k-own-words](../k-own-words/SKILL.md)'s voice, not its task: plain words, s
 
 ## Gather what changed
 
-Stay read-only until the reply is written. Collect your own work since that message, reports from subagents, and messages from anyone else in this chat. Check the current state of each PR, CI run, or agent this chat touched, and each number you will show.
+Stay read-only until the reply is written. Collect your own work since that message, reports from subagents, and messages from anyone else in this chat. Check the current state of each PR, CI run, or agent this chat touched, and each number you will show. If a number corrects one you gave before, say so.
 
 An action item is a call or step only the user can take, such as a product choice, an approval, an irreversible action, or access you lack. Include any still waiting on the user, even one raised before their last message. Work you can still do yourself is not an action item, and that includes a PR that **k-pr** can review and merge. Never make up a call to fill the reply.
 

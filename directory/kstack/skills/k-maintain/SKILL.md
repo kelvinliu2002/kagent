@@ -33,4 +33,4 @@ Change this repo: its checks, rule table or `.claude/skills/`. If the rule is ri
 
 ## Report
 
-One line: the change, the check that enforces it.
+Report the change, the check that enforces it.

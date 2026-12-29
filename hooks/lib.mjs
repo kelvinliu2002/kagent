@@ -14,6 +14,7 @@ export function findInitRoot(cwd) {
 }
 
 export async function readHookInput() {
+  process.stdin.setEncoding("utf8")
   let raw = ""
   for await (const chunk of process.stdin) raw += chunk
   return JSON.parse(raw)

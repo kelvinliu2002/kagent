@@ -24,7 +24,7 @@ A clean base is part of this. Agents work from what is in their context, so a me
 - Write the goal, why it matters, and the facts that a model cannot know: paths, tool quirks, hard limits. Leave the steps to the model. A fixed list, count or report format needs a reason. One job per skill.
 - `name` starts with `k-` in kstack. Use only `name` and `description` in the frontmatter (and `disable-model-invocation: true` only for slow, costly or risky skills).
 - The `description` decides if the skill loads: trigger words first, "ALWAYS use when ...", 250 characters or less.
-- Add 3 prompts that must load the skill and 1 that must not to `evals/triggers.json` in kstack.
+- Add 3 prompts that must load the skill and 1 that must not to `evals/triggers.json` in kstack: the tests need them.
 
 ## Pick the target
 
@@ -41,4 +41,4 @@ Only when the user asks for them. Follow part 2 of `<kstack>/skills/k-init/SKILL
 
 ## Report
 
-One line: the change, the check that enforces it, and which target you picked and why.
+Report the change, the check that enforces it, and which target you picked and why.

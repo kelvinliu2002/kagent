@@ -1,8 +1,10 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { spawnSync } from "node:child_process"
+import { spawn, spawnSync } from "node:child_process"
 import fs from "node:fs"
+import { once } from "node:events"
 import path from "node:path"
+import { setTimeout } from "node:timers/promises"
 import { ROOT, tempDir, writeFiles } from "./helpers.mjs"
 
 const HOOK = path.join(ROOT, "hooks", "kstack-router.mjs")
@@ -125,6 +127,22 @@ test("a subfolder of an initialized repo gets the router", () => {
 test("bad input never blocks", () => {
   const env = setup()
   assert.equal(run(env, "not json"), null)
+})
+
+test("a letter that arrives in two parts stays whole", async () => {
+  const env = setup()
+  const cwd = path.join(env.home, "café")
+  writeFiles(cwd, { "kstack.json": "{}\n" })
+  const input = Buffer.from(JSON.stringify({ ...prompt(env, "s1"), cwd }))
+  const middle = input.indexOf("é") + 1
+  const child = spawn("node", [HOOK], { env: { ...process.env, HOME: env.home, CLAUDE_PLUGIN_ROOT: ROOT, CLAUDE_PLUGIN_DATA: env.data } })
+  let out = ""
+  child.stdout.on("data", (chunk) => (out += chunk))
+  child.stdin.write(input.subarray(0, middle))
+  await setTimeout(300)
+  child.stdin.end(input.subarray(middle))
+  await once(child, "close")
+  assert.match(out, /North star/)
 })
 
 test("personal skills reach the hook but not the text printed for AGENTS.md", () => {
