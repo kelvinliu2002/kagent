@@ -17,7 +17,7 @@ The human must see that it works from your report, without running it. Show the 
    - Run only the related tests. The test must fail on its own assertion, not on an import or syntax error.
    - Undo the break with the reverse edit, never with `git checkout`, `restore` or `stash`: they also remove your uncommitted work. Run the test again: it passes.
    - The test passes when the behavior that it claims is broken: fix it or delete it. Do not keep it.
-   - Report one line for each: "`rejects an expired coupon`: `>=` to `>` -> fails."
+   - Report one line for each: "`rejects an expired coupon`: `>=` to `>` -> fails, expected `expired`, got `ok`."
    - The repo has a mutation tool (Stryker, mutmut, cargo-mutants, PIT): run it only on the code that these tests guard. Do not add one.
 4. Capture the real app, started the way this repo starts it, on a test backend with test data: no real people, keys or customer records. Fake each service that would charge or send for real. Capture only the app, never the desktop. Save the files in a new temp folder (`mktemp -d`), because other agents can run at the same time. The examples below call it `/tmp/proof`.
 5. Make a video that a human can follow: a "Before" or "After" title, a visible pointer, a one second pause after each step, and an end that stays on the result. Playwright 1.61 or later does this with `page.screencast`: `start({ path: "/tmp/proof/after.webm", size })`, `showChapter`, `showActions`, `stop`. Convert it to H.264 MP4, below 10 MB. Without ffmpeg, show the WebM, and take a screenshot after each step for the check in step 6.

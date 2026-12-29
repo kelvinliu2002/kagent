@@ -15,7 +15,7 @@ A universal agent base: eleven skills, an independent code reviewer and a browse
 | k-own-words | Says your goal back in its own words, or restates its last message without jargon. Then keeps working. |
 | k-design | UI work without generic AI-looking design. |
 | k-web-perf | Instant feedback, skeletons that match the layout, and optimistic updates in web UIs. |
-| k-proof | Before and after screenshots, a short video or real command output, so that you can check the work without running it. Breaks the code on purpose to prove that a new test can fail. |
+| k-proof | Before and after screenshots, a short video or real command output, so that you can check the work without running it. Breaks the code on purpose to prove that new and changed tests can fail. |
 | k-review | Starts the independent `k-reviewer` agent, then fixes its findings. |
 | k-browser-e2e | Agent: walks a user path that you name in a real browser. Reports each step with console errors and failed network requests. |
 | k-pr | Branch, check, review, fix, then a PR that is ready to merge. |
@@ -46,7 +46,7 @@ This plugin is only text. It has no hooks, scripts, servers or network calls of 
 - **k-catchup, k-own-words** use the current conversation. k-catchup also checks the state of the PRs, CI runs and agents in it.
 - **k-proof** starts the app of the repo and captures only that app, with test data. If there is nothing to see, it records command output. It shows the result in the chat. If you asked for a PR, it also uploads them to that PR with your own `gh`. Everyone can open a file that is attached to a public PR.
 - **k-ship** also writes the release steps that it found to `kstack.json`.
-- **k-pr, k-ship** use your own `git` and `gh`. k-ship only reads with them. When you ask for a PR, k-pr commits, sends the branch to your remote and opens the PR. It sends its later CI fixes to the same PR, at most 3 times. The skills have no merge, deploy or delete step. Your Claude permission settings apply to each command.
+- **k-pr, k-ship** use your own `git` and `gh`. k-ship only reads with them. When you ask for a PR, k-pr commits, sends the branch to your remote and opens the PR. It sends its later fixes (CI failures and review comments) to the same PR, at most 3 times. The skills have no merge, deploy or delete step. Your Claude permission settings apply to each command.
 - **k-review** starts the `k-reviewer` agent, which has only read tools, at most 3 times.
 - **k-browser-e2e** uses the browser tools that your Claude session already has, on the app that you name. It has no edit tools and no shell. It stops before a step that pays, sends a message, publishes, merges, deploys or deletes.
 - **k-init, k-review, k-pr, k-ship** run the `check` command from the repo's `kstack.json`, and k-init writes a line into `AGENTS.md` that tells later sessions to run it. That command comes from the repo. A repo from before the rename can have `kagent.json` in place of `kstack.json`: the skills then use that file. Read the file before you use kstack in a repo that you do not trust.
