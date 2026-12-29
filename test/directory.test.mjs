@@ -65,7 +65,7 @@ test("directory text has no step that acts unasked and no approval step", () => 
   const caps = {
     "kstack/skills/k-review/SKILL.md": /at most 3 times/,
     "kstack/skills/k-pr/SKILL.md": /at most 3 rounds/,
-    "kstack/skills/k-recall/SKILL.md": /at most 5 \(/,
+    "kstack/skills/k-recall/SKILL.md": /read-only subagents when it helps, at most 5\./,
     "kstack/skills/k-init/SKILL.md": /subagents when it helps, at most 5/,
     "kstack/agents/k-browser-e2e.md": /at most 30 steps/,
   }

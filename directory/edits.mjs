@@ -103,7 +103,7 @@ export const EDITS = {
     [" If the user names one chat to resume, read that chat, check it against live state, and continue.", ""],
     ["Never read another project's transcripts without being asked.", "Never read another project without being asked."],
     [/- \*\*Chat history\.\*\*[^\n]*/, "- **Git history.** Read `git log` of all branches for the window, by topic when there is one, then only the diffs and commit messages that matter. With no topic, start with the current branch, uncommitted work and the user's own commits and PRs. Note the goal, decisions, open threads, reverts and artifacts, each with its commit."],
-    ["Ask each source you can reach (", "Read each source you can reach, with read-only subagents when it helps, at most 5 ("],
+    ["Ask each source you can reach (", "Use read-only subagents when it helps, at most 5. Ask each source you can reach ("],
     ['"Done" in a chat is a claim', '"Done" in a comment is a claim'],
     [/ When the answer hinges on what an agent actually did[^\n]*/, ""],
     ["Cite chat findings by session ID and the rest by source (PR #,", "Cite each finding by its source (commit, PR #,"],

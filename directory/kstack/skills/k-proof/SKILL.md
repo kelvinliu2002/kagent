@@ -8,7 +8,7 @@ description: ALWAYS use when you fix a bug, or build or change something that ru
 The human must see that it works from your report, without running it. Show the proof and keep working. They check it when they come back.
 
 - Capture the old state before the first edit: the bug as it happens, or the screen you are about to change. Capture the new state after the last change, with the same steps, data and size. Too late for the old state? Run the old commit in a separate worktree.
-- Pick the smallest capture that proves the claim: a screenshot for one state, a short video for steps, motion or timing. If there is nothing to see (an API, a job, a command), show the real output as text. Never a picture of text.
+- Pick the smallest capture that proves the claim: a screenshot for one state, a video of 30 seconds or less for steps, motion or timing (the frame sheet below holds 30 seconds). If there is nothing to see (an API, a job, a command), show the real output as text. Never a picture of text.
 - Prove that each test you added or changed can fail. Break the behavior it guards (for a bug, put the old line back), see it fail for that reason, and undo the break. A test that stays green on broken code gives false safety: fix it or delete it. Say in the report which break each test catches.
   - Undo with the reverse edit. `git checkout`, `restore` and `stash` also take your uncommitted work.
   - If the repo has a mutation tool, you can use it on the code these tests guard. Do not add one.
