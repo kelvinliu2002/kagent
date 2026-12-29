@@ -5,20 +5,22 @@ description: "ALWAYS use when building or restyling any UI: a page, screen, comp
 
 # k-design
 
-1. Read the repo's design system first (`DESIGN.md`, tokens, theme, existing components). Its rules win over this skill. Existing UI is the authority. Refine it, do not replace it, unless the user asks for a redesign.
-2. Before code, write a short plan in your reply: 4 to 6 named colors (hex), typefaces and their roles, a layout sketch, and the one memorable element. Change any part that would look the same for any other product.
-3. Do not use these defaults unless the brief asks for them:
-   - identical rounded cards with the same soft grey shadow, one radius on everything
-   - gradient washes as decoration
-   - cream background with a serif display and a terracotta accent
-   - near-black background with one acid green or vermilion accent
-   - an ALL-CAPS tracked eyebrow label above every heading
-   - one accented word in a headline
-   - "01 / 02 / 03" markers on content that is not a sequence
-   - fade-and-slide-up on every section, hover motion on every card
-   - "→" after every link or button, "A · B · C" meta strings
-4. Quality floor without comment: responsive to mobile, visible keyboard focus, reduced motion respected, contrast AA.
-5. Motion: only to show what changed after a user action, plus at most one orchestrated moment. For motion detail, use emilkowalski/skills if installed.
-6. Take a screenshot. Critique it against step 3. Remove one decoration. Then say done.
+The result must look made for this product. Without care, AI design ends in the same few looks.
+
+- The design system of the repo (`DESIGN.md`, tokens, theme, existing components) is the authority, also over this skill. Refine existing UI. Redesign it only when the user asks.
+- Decide the look before you write code: colors, type, layout, and the one memorable element. Change each part that would look the same for any other product.
+- These are the signs of generic AI design. Use one only if the brief asks for it:
+  - identical rounded cards with the same soft grey shadow, one radius on everything
+  - gradient washes as decoration
+  - cream background with a serif display and a terracotta accent
+  - near-black background with one acid green or vermilion accent
+  - an ALL-CAPS tracked eyebrow label above every heading
+  - one accented word in a headline
+  - "01 / 02 / 03" markers on content that is not a sequence
+  - fade-and-slide-up on every section, hover motion on every card
+  - "→" after every link or button, "A · B · C" meta strings
+- Always, without comment: works on mobile, visible keyboard focus, reduced motion respected, contrast AA.
+- Motion shows what changed. For motion detail, use emilkowalski/skills if installed.
+- Look at a screenshot before you say done, and remove what does not earn its place.
 
 More: https://github.com/anthropics/skills/tree/main/skills/frontend-design

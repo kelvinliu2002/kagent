@@ -5,11 +5,11 @@ description: ALWAYS use when the user asks to release, deploy, ship to productio
 
 # k-ship
 
-1. Read the release steps: `release` in `kstack.json` (`kagent.json` in an older repo: use that file in all steps), else a release skill in `.claude/skills/`, else the CI deploy config.
-2. Preflight: the check command passes, CI is green, migrations or data changes are listed.
-3. Land the release with k-pr (for example the release branch into the production branch).
-4. Run the post-deploy steps (migrations, cache, flags).
-5. Smoke test production: the main user path, logs and errors for 5 minutes.
-6. If the smoke test fails, roll back with the repo's rollback step, then fix with k-pr.
-7. If the steps were not in the config file of step 1, write the steps you used to its `release` as a list of commands. If the repo has neither file, create `kstack.json`.
-8. Report: what shipped, the checks that passed, and the links.
+Get the release to production, prove that it works there, and leave the steps for the next agent.
+
+- The release steps are in `release` in `kstack.json` (`kagent.json` in an older repo), else in a release skill in `.claude/skills/`, else in the CI deploy config.
+- Before you release, the check command and CI pass, and you know each migration, each data change and the way back.
+- Land the release with k-pr (for example the release branch into the production branch). Then run the post-deploy steps: migrations, cache, flags.
+- Walk the main user path in production and watch the logs and errors for some minutes. If it is broken, roll back first, then fix it with k-pr.
+- If the config file has no release steps, write the ones you used to its `release` as a list of commands. If the repo has neither file, create `kstack.json`.
+- Report what shipped, the checks that passed, and the links.

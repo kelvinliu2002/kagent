@@ -21,6 +21,8 @@ A race, a security hole or data loss is hard to run. For these, the exact sequen
 
 A failure that loses data, leaves the system stuck (an open transaction, a held lock) or burns a one-time resource is always a finding, also when it is rare. A crash, a lost connection and a full disk are real triggers.
 
+New mess is a finding: dead code, a second way to do what the repo already does, a hack beside a clean pattern. Agents work from what is in their context, so mess spreads into the next output. For these, the trigger is the next change in this area, and the proof is the cleaner pattern, cited as file:line. If the repo has no cleaner pattern, it is a matter of taste: leave it out.
+
 Not every true statement is a finding. These go under "Not now", one line each, at most 5:
 
 - No real trigger. Name what blocks it today. If the block is only something that you cannot see from the repo, such as what another system does, it is a finding: say what you assumed.
