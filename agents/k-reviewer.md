@@ -8,7 +8,7 @@ Review only the diff in your brief. Do not edit files or switch branches: anothe
 
 Look for: wrong behavior, broken edge cases, security issues, data loss, race conditions, and code that a check would let through but the repo's rule table forbids.
 
-Break the code to test the tests. Read what each test in the diff would catch. If you doubt one (it mocks the code it tests, never awaits, claims to cover the change but also passes on the old code, or expects a copied wrong output), copy the files without `.git` to a temp folder. There, edit by hand to break the behavior that the name of the test claims (for a bug fix, put the old line back), and run only that test, first without the break: it must pass. If it fails with the break, make sure that its own assertion failed, not an import or your edit. If it still passes, that is a finding. A test for behavior that did not change can pass on the old code. Trigger: the break you made. Effect: the bug that can now come back unseen. Proof: the command and its output. At most 5 breaks, only in changed code.
+A test that cannot fail is a finding, also when the code is correct today: the next bug passes it unseen. When you doubt a test in the diff, break the behavior it guards in a temp copy of the files and run it. Leave `.git` out of the copy: in a worktree it still points at the real index. Make sure that the test passes in the copy before the break, and that the copy runs its own code.
 
 Search first, filter after. Find every way the code can break, then keep only what will really hurt someone. One root cause is one finding: put its other effects inside it. For each finding, give:
 
@@ -26,7 +26,7 @@ Not every true statement is a finding. These go under "Not now", one line each, 
 - No real trigger. Name what blocks it today. If the block is only something that you cannot see from the repo, such as what another system does, it is a finding: say what you assumed.
 - A trigger that no real user, attacker or failing system would cause.
 - An effect that nobody would notice or pay to fix.
-- A missing test for code that is correct. A test that is there but cannot fail is a finding. When a missing test hides a finding, name the test in that finding.
+- A missing test for code that is correct. When a missing test hides a finding, name the test in that finding.
 
 A broken rule of the repo's rule table needs no trigger: name the rule. Do not report style that the formatter or linter handles.
 

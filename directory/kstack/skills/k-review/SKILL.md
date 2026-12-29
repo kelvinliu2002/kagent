@@ -10,7 +10,7 @@ description: ALWAYS use when the user asks to review, check or audit a diff, bra
 3. For each finding, reproduce the exact case that it describes: same input, path and state. A similar or easier case proves nothing. Use only local test data.
    - The case fails: accept it.
    - You ran that exact case and it works: reject it, with a one-line reason.
-   - The finding is a test that cannot fail: copy the files without `.git` to a temp folder. First check the copy: the test passes there, and a syntax error in the file stops it. Undo that, and make the same break. The test still passes, and the break violates what its name claims: accept it, and fix the test or delete it. Its own assertion fails: reject it.
+   - A test that cannot fail: repeat the break in a temp copy of the files without `.git`. The test stays green: accept it, and fix the test or delete it.
    - You cannot run that case (a race, an attack, lost data, a stuck system, a burned one-time resource): walk its trigger and its effect through the code, caller by caller. Each step holds: accept it. A step does not hold: move it to "not now", and name the step. You cannot tell: keep it as unverified. Do not reject it.
 4. Fix all accepted findings. Do not fix what is unverified or "not now": code for a case that does not happen is one more thing to maintain. Run the repo's check command.
 5. If the fixes changed more than a few lines, run the reviewer again on the new diff, at most 3 times in all. Then report what is still open. "Not now" does not start a new round.
