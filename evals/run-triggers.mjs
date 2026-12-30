@@ -33,7 +33,7 @@ const FIXTURE = {
 }
 
 function routerText(dir) {
-  if (values.mode === "print") return buildContext("print", dir)
+  if (values.mode === "print") return buildContext("print", [dir])
   if (values.mode === "directory-after") return fs.readFileSync(path.join(PLUGIN, "skills/k-init/SKILL.md"), "utf8").match(/```text\n([\s\S]*?)\n```/)[1]
   return ""
 }

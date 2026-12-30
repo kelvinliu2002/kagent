@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { execSync, spawnSync } from "node:child_process"
 import { isMain, loadConfig } from "../checks/lib.mjs"
-import { findInitRoot, readHookInput } from "./lib.mjs"
+import { findRepos, readHookInput } from "./lib.mjs"
 
 const MAX_LINES = 60
 const TIMEOUT_MS = 540000
@@ -17,8 +17,9 @@ function dirty(root) {
 
 export function verify(input) {
   if (input.stop_hook_active) return null
-  const root = findInitRoot(input.cwd || process.cwd())
-  if (!root || !dirty(root)) return null
+  const { repos } = findRepos(input.cwd || process.cwd())
+  const [root] = repos
+  if (repos.length !== 1 || !dirty(root)) return null
   let cmd
   try {
     cmd = loadConfig(root).check

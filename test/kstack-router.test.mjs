@@ -124,6 +124,64 @@ test("a subfolder of an initialized repo gets the router", () => {
   assert.match(out.additionalContext, /- deploy:/)
 })
 
+const twoRepos = (env) => writeFiles(path.dirname(env.project), { "zebra/kagent.json": "{}\n", "plain/README.md": "x\n", ".hidden/kstack.json": "{}\n" })
+
+test("a session that starts in the folder above one kstack repo gets the router, also after compaction", () => {
+  const env = setup()
+  const cwd = path.dirname(env.project)
+  for (const out of [run(env, { ...prompt(env, "s1"), cwd }), run(env, { ...start(env, "s1", "compact"), cwd })]) {
+    assert.match(out.additionalContext, /- kstack:k-review:/)
+    assert.match(out.additionalContext, /In `project\/\.claude\/skills\/<name>\/SKILL\.md`:\n- deploy: ALWAYS/)
+  }
+})
+
+test("a router block in a repo below the start folder does not silence the hook", () => {
+  const env = setup()
+  writeFiles(env.project, { "CLAUDE.md": print(env) })
+  assert.match(run(env, { ...prompt(env, "s1"), cwd: path.dirname(env.project) }).additionalContext, /- kstack:k-review:/)
+})
+
+test("above more than one kstack repo the router names the repos, not their skills", () => {
+  const env = setup()
+  twoRepos(env)
+  const cwd = path.dirname(env.project)
+  for (const out of [run(env, { ...prompt(env, "s1"), cwd }), run(env, { ...start(env, "s1", "compact"), cwd })]) {
+    assert.match(out.additionalContext, /^kagent is the old name/)
+    assert.match(out.additionalContext, /- kstack:k-review:/)
+    assert.match(out.additionalContext, /more than one kstack repo: `project`, `zebra`\./)
+    assert.doesNotMatch(out.additionalContext, /- deploy|`plain`|\.hidden/)
+  }
+})
+
+test("a repo without kstack stays silent, also when a folder in it has a config", () => {
+  const env = setup()
+  const cwd = path.dirname(env.project)
+  fs.mkdirSync(path.join(cwd, ".git"))
+  assert.equal(run(env, { ...prompt(env, "s1"), cwd }), null)
+})
+
+test("the text stays below the limit of Claude Code, with the kstack skills in full", () => {
+  const long = "word ".repeat(60)
+  const skills = (count) => Object.fromEntries(Array.from({ length: count }, (_, i) => [`.claude/skills/skill-${i}/SKILL.md`, skillFile(`name: skill-${i}\ndescription: ${long}`)]))
+  const withSkills = (repo, personal) => {
+    const env = setup()
+    writeFiles(env.project, { ...skills(repo), "kagent.json": "{}\n", "CLAUDE.md": "<kagent-router>\n" })
+    fs.rmSync(path.join(env.project, "kstack.json"))
+    writeFiles(env.home, Object.fromEntries(Object.entries(skills(personal)).map(([file, text]) => [file.replace("skill-", "own-"), text.replace("skill-", "own-")])))
+    const text = run(env, prompt(env, "s1")).additionalContext
+    assert.ok(text.length <= 9000, `${repo} and ${personal} skills: ${text.length} characters`)
+    assert.match(text, /- kstack:k-review: .*Do not read the diff before you load this\./)
+    assert.match(text, /- kstack:k-web-perf: .*Not for an API or a job without UI\./)
+    return text
+  }
+  assert.match(withSkills(4, 4), /- own-3: word/)
+  const many = withSkills(24, 12)
+  assert.match(many, /- skill-23: word/)
+  assert.match(many, /- own-11$/m)
+  assert.match(withSkills(100, 12), /- skill-99$/m)
+  assert.match(withSkills(900, 0), /More skills are in `\.claude\/skills`\. List that folder/)
+})
+
 test("bad input never blocks", () => {
   const env = setup()
   assert.equal(run(env, "not json"), null)
@@ -158,7 +216,7 @@ test("the text printed for AGENTS.md shortens the descriptions of repo skills on
   const env = setup()
   writeFiles(env.project, { ".claude/skills/long-one/SKILL.md": skillFile(`name: long-one\ndescription: ${"word ".repeat(40)}end.`) })
   const printed = print(env)
-  assert.equal(printed.match(/- long-one: (.*) \(/)[1].length, 110)
+  assert.equal(printed.match(/- long-one: (.*)/)[1].length, 110)
   assert.match(printed, /- kstack:k-review: .*Do not read the diff before you load this\./)
   assert.match(run(env, prompt(env, "s1")).additionalContext, /- long-one: .*end\./)
 })
@@ -190,7 +248,7 @@ test("a repo with the old config name works and learns the new skill names", () 
   const env = setup()
   fs.renameSync(path.join(env.project, "kstack.json"), path.join(env.project, "kagent.json"))
   for (const out of [run(env, prompt(env, "s1")), run(env, start(env, "s1", "compact"))]) {
-    assert.match(out.additionalContext, /^This repo uses kagent, the old name of kstack\./)
+    assert.match(out.additionalContext, /^kagent is the old name of kstack\./)
     assert.match(out.additionalContext, /- kstack:k-review:/)
   }
   fs.writeFileSync(path.join(env.project, "kstack.json"), "{}\n")

@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 import { verify } from "../hooks/kstack-verify.mjs"
-import { gitRepo } from "./helpers.mjs"
+import { gitRepo, tempDir } from "./helpers.mjs"
 
 const repo = (check) => gitRepo(check === undefined ? {} : { "kstack.json": JSON.stringify({ check }) }).dir
 
@@ -59,6 +59,18 @@ test("an invalid kstack.json is reported", () => {
   const dir = repo("exit 0")
   fs.writeFileSync(path.join(dir, "kstack.json"), '{"check":"exit 1",}')
   assert.match(verify({ cwd: dir }), /kstack\.json is not valid JSON/)
+})
+
+test("above one kstack repo its check runs, above more than one no check runs", () => {
+  const above = tempDir()
+  const add = (name) => {
+    fs.renameSync(repo("echo broken-thing; exit 1"), path.join(above, name))
+    fs.writeFileSync(path.join(above, name, "x.txt"), "x")
+  }
+  add("one")
+  assert.match(verify({ cwd: above }), /broken-thing/)
+  add("two")
+  assert.equal(verify({ cwd: above }), null)
 })
 
 test("the kstack.json of a parent folder does not apply inside another git repo", () => {

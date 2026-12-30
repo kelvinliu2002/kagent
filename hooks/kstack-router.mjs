@@ -4,7 +4,7 @@ import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { OLD_CONFIG, configName, isMain } from "../checks/lib.mjs"
-import { findInitRoot, readHookInput } from "./lib.mjs"
+import { findRepos, readHookInput } from "./lib.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = process.env.CLAUDE_PLUGIN_ROOT || path.resolve(HERE, "..")
@@ -12,7 +12,14 @@ const DATA = process.env.CLAUDE_PLUGIN_DATA || path.join(os.tmpdir(), "kstack")
 const MARKERS = path.join(DATA, "sessions")
 const MAX_DESC = 250
 const MAX_PRINT_DESC = 110
-const MAX_SKILLS = 80
+const MAX_TEXT = 9000
+const LENGTHS = [
+  { repo: MAX_DESC, personal: MAX_DESC },
+  { repo: MAX_DESC, personal: 0 },
+  { repo: MAX_PRINT_DESC, personal: 0 },
+  { repo: 50, personal: 0 },
+  { repo: 0, personal: 0 },
+]
 const MARKER_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
 export const REASONS = {
@@ -22,7 +29,7 @@ export const REASONS = {
 }
 
 const OLD_BLOCK = "The kstack-router or kagent-router block in CLAUDE.md or AGENTS.md is from another version. Ignore that block and follow this one.\n\n"
-const OLD_NAME = "This repo uses kagent, the old name of kstack. Read `kagent:k-...` as `kstack:k-...`. Its config file is `kagent.json`: use that file where a skill says `kstack.json`.\n\n"
+const OLD_NAME = "kagent is the old name of kstack. Read `kagent:k-...` as `kstack:k-...`. If a repo has `kagent.json`, use that file where a skill says `kstack.json`.\n\n"
 
 export function parseFrontmatter(text) {
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)
@@ -48,7 +55,7 @@ function shorten(s, max = MAX_DESC) {
   return one.length > max ? one.slice(0, max - 1) + "…" : one
 }
 
-function findSkills(dir, prefix) {
+function findSkills(dir) {
   let entries
   try {
     entries = fs.readdirSync(dir, { withFileTypes: true })
@@ -58,43 +65,30 @@ function findSkills(dir, prefix) {
   const skills = []
   for (const e of entries) {
     if (!e.isDirectory() && !e.isSymbolicLink()) continue
-    const file = path.join(dir, e.name, "SKILL.md")
     let text
     try {
-      text = fs.readFileSync(file, "utf8")
+      text = fs.readFileSync(path.join(dir, e.name, "SKILL.md"), "utf8")
     } catch {
       continue
     }
     const fm = parseFrontmatter(text)
     if (!fm || !fm.description) continue
     if (String(fm["disable-model-invocation"]).toLowerCase() === "true") continue
-    const name = fm.name || e.name
-    skills.push({ name: prefix ? `${prefix}:${name}` : name, description: shorten(fm.description), file })
+    skills.push({ name: fm.name || e.name, folder: e.name, description: fm.description })
   }
   return skills.sort((a, b) => a.name.localeCompare(b.name))
 }
 
-function collectSkills(root, { personal = true } = {}) {
+function skillGroups(repo, { personal }) {
   const seen = new Set()
-  const all = []
-  const sources = [
-    [path.join(ROOT, "skills"), "kstack"],
-    [path.join(root, ".claude", "skills"), ""],
-    [path.join(root, ".agents", "skills"), ""],
-    ...(personal ? [[path.join(os.homedir(), ".claude", "skills"), ""]] : []),
-  ]
-  for (const [dir, prefix] of sources) {
-    for (const s of findSkills(dir, prefix)) {
-      if (seen.has(s.name)) continue
-      seen.add(s.name)
-      all.push(s)
-    }
-  }
-  return all.slice(0, MAX_SKILLS)
+  return [
+    ...(repo ? [".claude", ".agents"].map((folder) => ({ kind: "repo", dir: path.join(repo, folder, "skills") })) : []),
+    ...(personal ? [{ kind: "personal", dir: path.join(os.homedir(), ".claude", "skills") }] : []),
+  ].map((group) => ({ ...group, skills: findSkills(group.dir).filter(({ name }) => !seen.has(name) && seen.add(name)) }))
 }
 
-function displayPath(file, root) {
-  const rel = path.relative(root, file)
+function displayPath(file, base) {
+  const rel = path.relative(base, file)
   if (!rel.startsWith("..") && !path.isAbsolute(rel)) return rel
   const home = os.homedir()
   return file.startsWith(home + path.sep) ? "~" + file.slice(home.length) : file
@@ -105,25 +99,45 @@ function printedTag() {
   return `<kstack-router version="${version}">`
 }
 
-export function buildContext(reason, root) {
+function skillList({ dir, skills }, base, max) {
+  const lines = skills.map(({ name, folder, description }) => {
+    const where = folder === name ? "" : ` (folder ${folder})`
+    return `- ${name}${where}${max ? `: ${shorten(description, max)}` : ""}`
+  })
+  return [`In \`${displayPath(dir, base)}/<name>/SKILL.md\`:`, ...lines].join("\n")
+}
+
+function fitLists(groups, base, room, longest) {
+  for (const max of LENGTHS.filter(({ repo }) => repo <= longest)) {
+    const text = groups.map((group) => `\n\n${skillList(group, base, max[group.kind])}`).join("")
+    if (text.length <= room) return text
+  }
+  const text = groups.map(({ dir }) => `\n\nMore skills are in \`${displayPath(dir, base)}\`. List that folder and read the descriptions.`).join("")
+  return text.length <= room ? text : ""
+}
+
+function reposNote(repos, base) {
+  const list = repos.map((repo) => `\`${displayPath(repo, base)}\``).join(", ")
+  return `\n\nThis folder holds more than one kstack repo: ${list}. Before you work in one, read its \`AGENTS.md\` or \`CLAUDE.md\`, its config file and the descriptions in its \`.claude/skills/\`. No check runs by itself here, so run the \`check\` command of each repo that you change.`
+}
+
+export function buildContext(reason, repos, { cwd = repos[0], note = "" } = {}) {
   const printed = reason === "print"
-  const template = fs.readFileSync(path.join(ROOT, "core", "ROUTER.md"), "utf8")
-  const core = fs.readFileSync(path.join(ROOT, "core", "CORE.md"), "utf8").trim()
-  const list =
-    collectSkills(root, { personal: !printed })
-      .map((s) => {
-        const own = s.name.includes(":")
-        const where = printed && own ? "" : ` (${displayPath(s.file, root)})`
-        const description = printed && !own ? shorten(s.description, MAX_PRINT_DESC) : s.description
-        return `- ${s.name}: ${description}${where}`
-      })
-      .join("\n") || "- (none in this repo)"
-  return template
-    .replace("<kstack-router>", (tag) => (printed ? printedTag() : tag))
-    .replace("{{REASON}}", () => REASONS[reason])
-    .replace("{{CORE}}", () => core)
-    .replace("{{SKILLS}}", () => list)
-    .trim()
+  const read = (file) => fs.readFileSync(path.join(ROOT, "core", file), "utf8")
+  const own = findSkills(path.join(ROOT, "skills")).map((s) => `- kstack:${s.name}: ${shorten(s.description)}`)
+  const where = printed ? "" : `In \`${displayPath(path.join(ROOT, "skills"), cwd)}/<name>/SKILL.md\`, without \`kstack:\`:\n`
+  const many = repos.length > 1
+  const render = (more) =>
+    note +
+    read("ROUTER.md")
+      .replace("<kstack-router>", (tag) => (printed ? printedTag() : tag))
+      .replace("{{REASON}}", () => REASONS[reason])
+      .replace("{{CORE}}", () => read("CORE.md").trim())
+      .replace("{{SKILLS}}", () => where + own.join("\n") + more)
+      .trim()
+  const about = many ? reposNote(repos, cwd) : ""
+  const groups = skillGroups(many ? null : repos[0], { personal: !printed }).filter(({ skills }) => skills.length)
+  return render(about + fitLists(groups, cwd, MAX_TEXT - render(about).length, printed ? MAX_PRINT_DESC : MAX_DESC))
 }
 
 function markerFor(sessionId) {
@@ -154,11 +168,12 @@ function loadedAgentFiles(root) {
 
 function handle(input) {
   const event = input.hook_event_name
-  const root = findInitRoot(input.cwd || process.cwd())
-  if (!root) return null
-  const loaded = loadedAgentFiles(root)
-  if (loaded.includes(printedTag())) return null
-  const note = (configName(root) === OLD_CONFIG ? OLD_NAME : "") + (/<(kstack|kagent)-router/.test(loaded) ? OLD_BLOCK : "")
+  const cwd = path.resolve(input.cwd || process.cwd())
+  const { repos, inside } = findRepos(cwd)
+  if (!repos.length) return null
+  const loaded = repos.map(loadedAgentFiles).join("\n")
+  if (inside && loaded.includes(printedTag())) return null
+  const note = (repos.some((repo) => configName(repo) === OLD_CONFIG) ? OLD_NAME : "") + (/<(kstack|kagent)-router/.test(loaded) ? OLD_BLOCK : "")
   const marker = markerFor(input.session_id)
   fs.mkdirSync(MARKERS, { recursive: true })
 
@@ -169,7 +184,7 @@ function handle(input) {
     }
     if (input.source === "compact") {
       fs.writeFileSync(marker, new Date().toISOString())
-      return { event, context: note + buildContext("compact", root) }
+      return { event, context: buildContext("compact", repos, { cwd, note }) }
     }
     return null
   }
@@ -178,14 +193,14 @@ function handle(input) {
     if (fs.existsSync(marker)) return null
     fs.writeFileSync(marker, new Date().toISOString())
     pruneOldMarkers()
-    return { event, context: note + buildContext("first", root) }
+    return { event, context: buildContext("first", repos, { cwd, note }) }
   }
   return null
 }
 
 async function main() {
   if (process.argv.includes("--print")) {
-    process.stdout.write(buildContext("print", path.resolve(process.argv[process.argv.indexOf("--print") + 1] || ".")) + "\n")
+    process.stdout.write(buildContext("print", [path.resolve(process.argv[process.argv.indexOf("--print") + 1] || ".")]) + "\n")
     return
   }
   const result = handle(await readHookInput())

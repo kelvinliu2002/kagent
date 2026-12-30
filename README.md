@@ -4,7 +4,7 @@ A universal agent base for Claude Code and Codex. Install it first in every repo
 
 **North star: no agent phobia.** An agent does not stop for a human when the human would only prompt an agent to do the same thing.
 
-Status: v0.2.2. Tested with Claude Code. **Codex support is untested.**
+Status: v0.2.3. Tested with Claude Code. **Codex support is untested.**
 
 ## Install (Claude Code)
 
@@ -67,11 +67,11 @@ k-recall, k-catchup and k-own-words are adapted from `recall`, `ketchup`, `in-yo
 
 ## What kstack runs
 
-All hooks are plain Node scripts in this repo. They make no network calls.
+All hooks are Node scripts in this repo. They make no network calls.
 
-- **Router hook** (first prompt, `/clear`, compaction): looks for `kstack.json`, and reads `CLAUDE.md`, `AGENTS.md` and the name and description of the kstack, repo and personal (`~/.claude/skills`) skills. It keeps a small marker file for each session in the plugin data folder.
-- **Stop hook** (Claude stops with changed files): runs the `check` command from the repo's `kstack.json` in a shell. **That command comes from the repo.** Read `kstack.json` (or `kagent.json`) before you use kstack in a repo that you do not trust.
-- **k-init** (only when you ask): reads the messages you typed in past Claude Code and Codex chats for this repo, from the log files on your machine, to find your rules. No kstack script sends them anywhere. They become part of your Claude session, as any file that Claude reads. It also runs the lint, typecheck and test commands of the repo, commits its changes, and lands them with k-pr.
+- **Router hook** (first prompt, `/clear`, compaction): looks for `kstack.json` here, above and one level below, and reads `CLAUDE.md`, `AGENTS.md` and the name and description of the kstack, repo and personal (`~/.claude/skills`) skills. It keeps a marker file per session in the plugin data folder.
+- **Stop hook** (Claude stops with changed files): runs the `check` command from the `kstack.json` of the repo, or of the only kstack repo one level below, in a shell. **That command comes from the repo.** Read it before you use kstack with a repo that you do not trust.
+- **k-init** (only when you ask): reads the messages you typed in past Claude Code and Codex chats for this repo, from the log files on your machine, to find your rules. No kstack script sends them anywhere. They become part of your Claude session. It also runs the lint, typecheck and test commands of the repo, commits its changes, and lands them with k-pr.
 - **k-recall** (when you ask about earlier work, or name work that Claude does not know): reads the past Claude Code and Codex chats of this repo from the same log files, and PRs, issues, CI runs and other connected sources (tracker, chat, docs, error tracking). What it reads becomes part of your Claude session.
 - **k-proof** (when Claude fixes, builds or changes something that runs): captures the app of the repo or records command output. If there is a PR, it uploads the captures with `gh`. Files on a public PR are public.
 - **k-init, k-pr, k-ship, k-factory, k-maintain**: tell Claude to use your own `git`, `gh`, tracker and release commands. These can push, merge and deploy without a stop for your approval. Your Claude Code permission settings still apply.
