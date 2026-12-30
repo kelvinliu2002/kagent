@@ -5,14 +5,15 @@ import fs from "node:fs"
 import { once } from "node:events"
 import path from "node:path"
 import { setTimeout } from "node:timers/promises"
+import { parseFrontmatter } from "../hooks/kstack-router.mjs"
 import { ROOT, tempDir, writeFiles } from "./helpers.mjs"
 
 const HOOK = path.join(ROOT, "hooks", "kstack-router.mjs")
 const ownSkills = fs
   .readdirSync(path.join(ROOT, "skills"))
-  .map((folder) => fs.readFileSync(path.join(ROOT, "skills", folder, "SKILL.md"), "utf8"))
-  .filter((text) => !/^disable-model-invocation: true$/m.test(text))
-  .map((text) => text.match(/^name: (.+)$/m)[1])
+  .map((folder) => parseFrontmatter(fs.readFileSync(path.join(ROOT, "skills", folder, "SKILL.md"), "utf8")))
+  .filter((fm) => fm["disable-model-invocation"] !== "true")
+  .map(({ name, description }) => `- kstack:${name}: ${description.replace(/\s+/g, " ").trim()}`)
 
 const skillFile = (frontmatter) => `---\n${frontmatter}\n---\n`
 
@@ -194,7 +195,7 @@ test("the text stays below the limit of Claude Code, with the kstack skills in f
     writeFiles(env.home, Object.fromEntries(Object.entries(skills(personal)).map(([file, text]) => [file.replace("skill-", "own-"), text.replace("skill-", "own-")])))
     const text = run(env, prompt(env, "s1")).additionalContext
     assert.ok(text.length <= 9000, `${repo} and ${personal} skills: ${text.length} characters`)
-    for (const name of ownSkills) assert.match(text, new RegExp(`^- kstack:${name}: [^\n]*[^…]$`, "m"), name)
+    for (const line of ownSkills) assert.ok(text.split("\n").includes(line), line)
     return text
   }
   assert.match(withSkills(4, 4), /- own-3: word/)
