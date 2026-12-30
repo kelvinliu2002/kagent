@@ -61,15 +61,12 @@ test("an invalid kstack.json is reported", () => {
   assert.match(verify({ cwd: dir }), /kstack\.json is not valid JSON/)
 })
 
-test("above one kstack repo its check runs, above more than one no check runs", () => {
+test("the check of a repo below the start folder does not run by itself", () => {
   const above = tempDir()
-  const add = (name) => {
-    fs.renameSync(repo("echo broken-thing; exit 1"), path.join(above, name))
-    fs.writeFileSync(path.join(above, name, "x.txt"), "x")
-  }
-  add("one")
-  assert.match(verify({ cwd: above }), /broken-thing/)
-  add("two")
+  const inner = path.join(above, "one")
+  fs.renameSync(repo("exit 1"), inner)
+  fs.writeFileSync(path.join(inner, "x.txt"), "x")
+  assert.ok(verify({ cwd: inner }))
   assert.equal(verify({ cwd: above }), null)
 })
 

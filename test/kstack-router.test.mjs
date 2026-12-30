@@ -131,6 +131,7 @@ test("a session that starts in the folder above one kstack repo gets the router,
   const cwd = path.dirname(env.project)
   for (const out of [run(env, { ...prompt(env, "s1"), cwd }), run(env, { ...start(env, "s1", "compact"), cwd })]) {
     assert.match(out.additionalContext, /- kstack:k-review:/)
+    assert.match(out.additionalContext, /kstack repos in this folder: `project`\..* run the `check` command of each repo that you change/)
     assert.match(out.additionalContext, /In `project\/\.claude\/skills\/<name>\/SKILL\.md`:\n- deploy: ALWAYS/)
   }
 })
@@ -148,7 +149,7 @@ test("above more than one kstack repo the router names the repos, not their skil
   for (const out of [run(env, { ...prompt(env, "s1"), cwd }), run(env, { ...start(env, "s1", "compact"), cwd })]) {
     assert.match(out.additionalContext, /^kagent is the old name/)
     assert.match(out.additionalContext, /- kstack:k-review:/)
-    assert.match(out.additionalContext, /more than one kstack repo: `project`, `zebra`\./)
+    assert.match(out.additionalContext, /kstack repos in this folder: `project`, `zebra`\./)
     assert.doesNotMatch(out.additionalContext, /- deploy|`plain`|\.hidden/)
   }
 })

@@ -17,9 +17,8 @@ function dirty(root) {
 
 export function verify(input) {
   if (input.stop_hook_active) return null
-  const { repos } = findRepos(input.cwd || process.cwd())
-  const [root] = repos
-  if (repos.length !== 1 || !dirty(root)) return null
+  const { repos: [root], inside } = findRepos(input.cwd || process.cwd())
+  if (!inside || !dirty(root)) return null
   let cmd
   try {
     cmd = loadConfig(root).check

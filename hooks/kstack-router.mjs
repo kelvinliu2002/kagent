@@ -118,15 +118,14 @@ function fitLists(groups, base, room, longest) {
 
 function reposNote(repos, base) {
   const list = repos.map((repo) => `\`${displayPath(repo, base)}\``).join(", ")
-  return `\n\nThis folder holds more than one kstack repo: ${list}. Before you work in one, read its \`AGENTS.md\` or \`CLAUDE.md\`, its config file and the descriptions in its \`.claude/skills/\`. No check runs by itself here, so run the \`check\` command of each repo that you change.`
+  return `\n\nThe kstack repos in this folder: ${list}. Before you work in one, read its \`AGENTS.md\` or \`CLAUDE.md\`, its config file and the descriptions in its \`.claude/skills/\`. No check runs by itself here, so run the \`check\` command of each repo that you change.`
 }
 
-export function buildContext(reason, repos, { cwd = repos[0], note = "" } = {}) {
+export function buildContext(reason, repos, { cwd = repos[0], inside = true, note = "" } = {}) {
   const printed = reason === "print"
   const read = (file) => fs.readFileSync(path.join(ROOT, "core", file), "utf8")
   const own = findSkills(path.join(ROOT, "skills")).map((s) => `- kstack:${s.name}: ${shorten(s.description)}`)
   const where = printed ? "" : `In \`${displayPath(path.join(ROOT, "skills"), cwd)}/<name>/SKILL.md\`, without \`kstack:\`:\n`
-  const many = repos.length > 1
   const render = (more) =>
     note +
     read("ROUTER.md")
@@ -135,8 +134,8 @@ export function buildContext(reason, repos, { cwd = repos[0], note = "" } = {}) 
       .replace("{{CORE}}", () => read("CORE.md").trim())
       .replace("{{SKILLS}}", () => where + own.join("\n") + more)
       .trim()
-  const about = many ? reposNote(repos, cwd) : ""
-  const groups = skillGroups(many ? null : repos[0], { personal: !printed }).filter(({ skills }) => skills.length)
+  const about = inside ? "" : reposNote(repos, cwd)
+  const groups = skillGroups(repos.length > 1 ? null : repos[0], { personal: !printed }).filter(({ skills }) => skills.length)
   return render(about + fitLists(groups, cwd, MAX_TEXT - render(about).length, printed ? MAX_PRINT_DESC : MAX_DESC))
 }
 
@@ -184,7 +183,7 @@ function handle(input) {
     }
     if (input.source === "compact") {
       fs.writeFileSync(marker, new Date().toISOString())
-      return { event, context: buildContext("compact", repos, { cwd, note }) }
+      return { event, context: buildContext("compact", repos, { cwd, inside, note }) }
     }
     return null
   }
@@ -193,7 +192,7 @@ function handle(input) {
     if (fs.existsSync(marker)) return null
     fs.writeFileSync(marker, new Date().toISOString())
     pruneOldMarkers()
-    return { event, context: buildContext("first", repos, { cwd, note }) }
+    return { event, context: buildContext("first", repos, { cwd, inside, note }) }
   }
   return null
 }
