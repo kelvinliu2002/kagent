@@ -8,6 +8,11 @@ import { setTimeout } from "node:timers/promises"
 import { ROOT, tempDir, writeFiles } from "./helpers.mjs"
 
 const HOOK = path.join(ROOT, "hooks", "kstack-router.mjs")
+const ownSkills = fs
+  .readdirSync(path.join(ROOT, "skills"))
+  .map((folder) => fs.readFileSync(path.join(ROOT, "skills", folder, "SKILL.md"), "utf8"))
+  .filter((text) => !/^disable-model-invocation: true$/m.test(text))
+  .map((text) => text.match(/^name: (.+)$/m)[1])
 
 const skillFile = (frontmatter) => `---\n${frontmatter}\n---\n`
 
@@ -139,7 +144,25 @@ test("a session that starts in the folder above one kstack repo gets the router,
 test("a router block in a repo below the start folder does not silence the hook", () => {
   const env = setup()
   writeFiles(env.project, { "CLAUDE.md": print(env) })
-  assert.match(run(env, { ...prompt(env, "s1"), cwd: path.dirname(env.project) }).additionalContext, /- kstack:k-review:/)
+  const text = run(env, { ...prompt(env, "s1"), cwd: path.dirname(env.project) }).additionalContext
+  assert.match(text, /- kstack:k-review:/)
+  assert.doesNotMatch(text, /from another version/)
+})
+
+test("a repo below the start folder counts when it is a link", () => {
+  const env = setup()
+  const cwd = tempDir()
+  fs.symlinkSync(env.project, path.join(cwd, "linked"))
+  assert.match(run(env, { ...prompt(env, "s1"), cwd }).additionalContext, /kstack repos in this folder: `linked`\./)
+})
+
+test("above many kstack repos the list of repos stays short", () => {
+  const env = setup()
+  const cwd = tempDir()
+  for (let i = 0; i < 40; i++) writeFiles(path.join(cwd, `repo-${String(i).padStart(2, "0")}`), { "kstack.json": "{}\n" })
+  const text = run(env, { ...prompt(env, "s1"), cwd }).additionalContext
+  assert.match(text, /`repo-11` and 28 more\./)
+  assert.doesNotMatch(text, /repo-12/)
 })
 
 test("above more than one kstack repo the router names the repos, not their skills", () => {
@@ -171,8 +194,7 @@ test("the text stays below the limit of Claude Code, with the kstack skills in f
     writeFiles(env.home, Object.fromEntries(Object.entries(skills(personal)).map(([file, text]) => [file.replace("skill-", "own-"), text.replace("skill-", "own-")])))
     const text = run(env, prompt(env, "s1")).additionalContext
     assert.ok(text.length <= 9000, `${repo} and ${personal} skills: ${text.length} characters`)
-    assert.match(text, /- kstack:k-review: .*Do not read the diff before you load this\./)
-    assert.match(text, /- kstack:k-web-perf: .*Not for an API or a job without UI\./)
+    for (const name of ownSkills) assert.match(text, new RegExp(`^- kstack:${name}: [^\n]*[^…]$`, "m"), name)
     return text
   }
   assert.match(withSkills(4, 4), /- own-3: word/)

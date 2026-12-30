@@ -8,7 +8,7 @@ function childRepos(dir) {
   try {
     return fs
       .readdirSync(dir, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+      .filter((entry) => (entry.isDirectory() || entry.isSymbolicLink()) && !entry.name.startsWith("."))
       .map((entry) => path.join(dir, entry.name))
       .filter(configName)
       .sort()

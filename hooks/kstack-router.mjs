@@ -20,6 +20,7 @@ const LENGTHS = [
   { repo: 50, personal: 0 },
   { repo: 0, personal: 0 },
 ]
+const MAX_REPOS = 12
 const MARKER_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
 export const REASONS = {
@@ -117,8 +118,9 @@ function fitLists(groups, base, room, longest) {
 }
 
 function reposNote(repos, base) {
-  const list = repos.map((repo) => `\`${displayPath(repo, base)}\``).join(", ")
-  return `\n\nThe kstack repos in this folder: ${list}. Before you work in one, read its \`AGENTS.md\` or \`CLAUDE.md\`, its config file and the descriptions in its \`.claude/skills/\`. No check runs by itself here, so run the \`check\` command of each repo that you change.`
+  const names = repos.slice(0, MAX_REPOS).map((repo) => `\`${displayPath(repo, base)}\``)
+  const more = repos.length > MAX_REPOS ? ` and ${repos.length - MAX_REPOS} more` : ""
+  return `\n\nThe kstack repos in this folder: ${names.join(", ")}${more}. Before you work in one, read its \`AGENTS.md\` or \`CLAUDE.md\`, its config file and the skill descriptions in its \`.claude/skills/\` and \`.agents/skills/\`. No check runs by itself here, so run the \`check\` command of each repo that you change.`
 }
 
 export function buildContext(reason, repos, { cwd = repos[0], inside = true, note = "" } = {}) {
@@ -170,9 +172,11 @@ function handle(input) {
   const cwd = path.resolve(input.cwd || process.cwd())
   const { repos, inside } = findRepos(cwd)
   if (!repos.length) return null
-  const loaded = repos.map(loadedAgentFiles).join("\n")
-  if (inside && loaded.includes(printedTag())) return null
-  const note = (repos.some((repo) => configName(repo) === OLD_CONFIG) ? OLD_NAME : "") + (/<(kstack|kagent)-router/.test(loaded) ? OLD_BLOCK : "")
+  const tag = printedTag()
+  const loaded = repos.map(loadedAgentFiles)
+  if (inside && loaded[0].includes(tag)) return null
+  const stale = loaded.some((text) => /<(kstack|kagent)-router/.test(text) && !text.includes(tag))
+  const note = (repos.some((repo) => configName(repo) === OLD_CONFIG) ? OLD_NAME : "") + (stale ? OLD_BLOCK : "")
   const marker = markerFor(input.session_id)
   fs.mkdirSync(MARKERS, { recursive: true })
 
