@@ -11,9 +11,9 @@ Run independent work in parallel. Use subagents when it helps, at most 5.
 
 Keep the base clean at all times. Agents work from what is in their context, so a messy pattern spreads into the next output. Leave the code you touch clean, and delete what you replace.
 
-Write no comments. Let names, types and structure say what the code does. Keep a \`why:\` comment only for a constraint that the team cannot change, and a tool directive only with its reason.
+Write no code comments. Let names, types and structure say what the code does. Keep a \`why:\` comment only for a constraint that the team cannot change, and a tool directive only with its reason.
 
-The codebase is the memory. Put what you learn into names, types, tests, checks and the rule table, not into notes, comments or extra docs. The next agent reads the code, not your notes.`
+The codebase is the memory. Put what you learn into names, types, tests, checks and the rule table, not into notes or new docs that the task did not ask for. The next agent reads the code, not your notes.`
 
 export const EDITS = {
   "skills/k-pr/SKILL.md": [
