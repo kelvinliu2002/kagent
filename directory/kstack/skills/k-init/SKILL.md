@@ -97,6 +97,10 @@ Run independent work in parallel. Use subagents when it helps, at most 5.
 
 Keep the base clean at all times. Agents work from what is in their context, so a messy pattern spreads into the next output. Leave the code you touch clean, and delete what you replace.
 
+Write no comments. Let names, types and structure say what the code does. Keep a `why:` comment only for a constraint that the team cannot change.
+
+The codebase is the memory. Put what you learn into names, types, tests and checks, not into notes, comments or extra docs. The next agent reads the code, not your notes.
+
 Before you reply or take any action:
 
 1. Check each skill below against the current task. Decide YES or NO for each one.
