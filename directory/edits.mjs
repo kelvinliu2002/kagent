@@ -13,7 +13,9 @@ Keep the base clean at all times. Agents work from what is in their context, so 
 
 Write no code comments. Let names, types and structure say what the code does. Keep a \`why:\` comment only for a constraint that the team cannot change, and a tool directive only with its reason.
 
-The codebase is the memory. Put what you learn into names, types, tests, checks and the rule table, not into notes or new docs that the task did not ask for. The next agent reads the code, not your notes.`
+The codebase is the memory. Put what you learn into names, types, tests, checks and the rule table, not into notes or new docs that the task did not ask for. The next agent reads the code, not your notes.
+
+A warning stays only on purpose. Check each one: fix the code, make the rule an error, or turn the rule off. To keep one, write its reason next to the setting. A baseline or suppressions file keeps old violations, so zero warnings alone does not prove clean code.`
 
 export const EDITS = {
   "skills/k-pr/SKILL.md": [
@@ -142,7 +144,7 @@ export const EDITS = {
     [/- Kstack checks: copy [^\n]*\n/, ""],
     [
       /- Strict presets, ESLint: [^\n]*\n- Strict presets, TypeScript: [^\n]*\n/,
-      "- Strict presets, ESLint: turn on the strict rule sets that the repo's installed plugins have, keep the repo's own plugins and ignores, then run the repo's own ESLint once with `--suppress-all`. It records old violations in `eslint-suppressions.json`. Set a rule that cannot be suppressed to `warn`.\n- Strict presets, TypeScript: turn on `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals` and `noUnusedParameters`. Set each flag that fails on old code to `false`.\n",
+      "- Strict presets, ESLint: turn on the strict rule sets that the repo's installed plugins have, keep the repo's own plugins and ignores, then run the repo's own ESLint once with `--suppress-all`. It records old violations in `eslint-suppressions.json`. Run ESLint with `--max-warnings 0` in `check`. Turn off a rule that cannot be suppressed, and name it in the report.\n- Strict presets, TypeScript: turn on `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals` and `noUnusedParameters`. Set each flag that fails on old code to `false`.\n",
     ],
     ['("Add kstack checks")', '("Add strict checks")'],
     ["the files you changed, the chat sources you used, the rules you added, and each old rule you removed.", "the branch, the files you changed, the rules you added, and each old rule that looks wrong."],

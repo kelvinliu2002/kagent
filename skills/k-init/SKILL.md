@@ -71,7 +71,7 @@ For the chosen items:
 
 - Keep uncommitted edits safe as in part 1.
 - Kstack checks: copy `<kstack>/checks/` to `scripts/kstack/` as real files, and exclude that folder from the repo's formatter and linter. Add `node scripts/kstack/no-comments.mjs --base <base>` and `node scripts/kstack/no-prose.mjs --base <base>` to `check` in `kstack.json`. If `AGENTS.md` is larger than 4000 bytes, set `prose.budget["AGENTS.md"]` in `kstack.json` to its current size, so that it cannot grow.
-- Strict presets, ESLint: use the rules from `<kstack>/presets/typescript/eslint.config.mjs`, keep the repo's own plugins and ignores, then run `npx eslint . --suppress-all` once. It records old violations in `eslint-suppressions.json`. Set a rule that cannot be suppressed to `warn`.
+- Strict presets, ESLint: use the rules from `<kstack>/presets/typescript/eslint.config.mjs`, keep the repo's own plugins and ignores, then run `npx eslint . --suppress-all` once. It records old violations in `eslint-suppressions.json`. Run ESLint with `--max-warnings 0` in `check`. Turn off a rule that cannot be suppressed, and name it in the report.
 - Strict presets, TypeScript: copy `<kstack>/presets/typescript/tsconfig.json` to `scripts/kstack/tsconfig.base.json` and extend it. Set each flag that fails on old code to `false`.
 - Strict presets, other stacks: ruff with all rules, clippy pedantic or golangci-lint, with the tool's baseline or on changed files only.
 - CI: one job that installs, gets the full git history and the base branch, and runs `check` and all tests.

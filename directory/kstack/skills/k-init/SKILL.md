@@ -65,7 +65,7 @@ Ask once with AskUserQuestion, in one call: "Install step 2?" (All, Pick, Skip) 
 For the chosen items:
 
 - Keep uncommitted edits safe as in part 1.
-- Strict presets, ESLint: turn on the strict rule sets that the repo's installed plugins have, keep the repo's own plugins and ignores, then run the repo's own ESLint once with `--suppress-all`. It records old violations in `eslint-suppressions.json`. Set a rule that cannot be suppressed to `warn`.
+- Strict presets, ESLint: turn on the strict rule sets that the repo's installed plugins have, keep the repo's own plugins and ignores, then run the repo's own ESLint once with `--suppress-all`. It records old violations in `eslint-suppressions.json`. Run ESLint with `--max-warnings 0` in `check`. Turn off a rule that cannot be suppressed, and name it in the report.
 - Strict presets, TypeScript: turn on `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals` and `noUnusedParameters`. Set each flag that fails on old code to `false`.
 - Strict presets, other stacks: ruff with all rules, clippy pedantic or golangci-lint, with the tool's baseline or on changed files only.
 - CI: one job that installs, gets the full git history and the base branch, and runs `check` and all tests.
@@ -100,6 +100,8 @@ Keep the base clean at all times. Agents work from what is in their context, so 
 Write no code comments. Let names, types and structure say what the code does. Keep a `why:` comment only for a constraint that the team cannot change, and a tool directive only with its reason.
 
 The codebase is the memory. Put what you learn into names, types, tests, checks and the rule table, not into notes or new docs that the task did not ask for. The next agent reads the code, not your notes.
+
+A warning stays only on purpose. Check each one: fix the code, make the rule an error, or turn the rule off. To keep one, write its reason next to the setting. A baseline or suppressions file keeps old violations, so zero warnings alone does not prove clean code.
 
 Before you reply or take any action:
 

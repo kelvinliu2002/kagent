@@ -7,3 +7,5 @@ Keep the base clean at all times. Agents work from what is in their context, so 
 Write no code comments. Let names, types and structure say what the code does. Keep a `why:` comment only for a constraint that the team cannot change, and a tool directive only with its reason.
 
 The codebase is the memory. Put what you learn into names, types, tests, checks and the rule table, not into notes or new docs that the task did not ask for. The next agent reads the code, not your notes.
+
+A warning stays only on purpose. Check each one: fix the code, make the rule an error, or turn the rule off. To keep one, write its reason next to the setting. A baseline or suppressions file keeps old violations, so zero warnings alone does not prove clean code.
