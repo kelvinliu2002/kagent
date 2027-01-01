@@ -8,4 +8,4 @@ Write no code comments. Let names, types and structure say what the code does. K
 
 The codebase is the memory. Put what you learn into names, types, tests, checks and the rule table, not into notes or new docs that the task did not ask for. The next agent reads the code, not your notes.
 
-A warning stays only on purpose. Check each one: fix the code, make the rule an error, or turn the rule off. To keep one, write its reason next to the setting. A baseline or suppressions file keeps old violations, so zero warnings alone does not prove clean code.
+A warning stays only after you check it, and only on purpose. For each one: fix the code and make the rule an error, keep an exception with its reason next to it, or turn the rule off with its reason. A baseline or suppressions file keeps old violations, so zero warnings alone does not prove clean code. That file may only get smaller.

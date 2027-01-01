@@ -65,7 +65,7 @@ Ask once with AskUserQuestion, in one call: "Install step 2?" (All, Pick, Skip) 
 For the chosen items:
 
 - Keep uncommitted edits safe as in part 1.
-- Strict presets, ESLint: turn on the strict rule sets that the repo's installed plugins have, keep the repo's own plugins and ignores, then run the repo's own ESLint once with `--suppress-all`. It records old violations in `eslint-suppressions.json`. Run ESLint with `--max-warnings 0` in `check`. Turn off a rule that cannot be suppressed, and name it in the report.
+- Strict presets, ESLint: turn on the strict rule sets that the repo's installed plugins have, keep the repo's own plugins and ignores, set each `warn` rule to `error` or `off` with its reason, then run the repo's own ESLint once with `--suppress-all` (ESLint 9.24 or later). It records old violations in `eslint-suppressions.json`. Run ESLint with `--max-warnings 0` in `check`. When old code is fixed, `--prune-suppressions` makes the file smaller. Old unused disable comments fail too: `--fix --fix-type directive` removes only those. Name each rule that you turned off in the report.
 - Strict presets, TypeScript: turn on `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals` and `noUnusedParameters`. Set each flag that fails on old code to `false`.
 - Strict presets, other stacks: ruff with all rules, clippy pedantic or golangci-lint, with the tool's baseline or on changed files only.
 - CI: one job that installs, gets the full git history and the base branch, and runs `check` and all tests.
@@ -101,7 +101,7 @@ Write no code comments. Let names, types and structure say what the code does. K
 
 The codebase is the memory. Put what you learn into names, types, tests, checks and the rule table, not into notes or new docs that the task did not ask for. The next agent reads the code, not your notes.
 
-A warning stays only on purpose. Check each one: fix the code, make the rule an error, or turn the rule off. To keep one, write its reason next to the setting. A baseline or suppressions file keeps old violations, so zero warnings alone does not prove clean code.
+A warning stays only after you check it, and only on purpose. For each one: fix the code and make the rule an error, keep an exception with its reason next to it, or turn the rule off with its reason. A baseline or suppressions file keeps old violations, so zero warnings alone does not prove clean code. That file may only get smaller.
 
 Before you reply or take any action:
 
